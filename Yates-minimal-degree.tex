@@ -1,8 +1,8 @@
 % Standalone manuscript. Run pdflatex twice, or use latexmk -pdf.
 % All references are included below.
 \documentclass[11pt,reqno]{amsart}
-% Optional. Put the public repository URL inside the braces when available.
-\def\YatesRepository{}
+% Repository for the Lean formalization.
+\def\YatesRepository{https://github.com/Keshav-Srinivasan-mathematician/yates-problem}
 \usepackage[letterpaper,textwidth=6.18in,textheight=8.77in,centering,
             headheight=14pt,headsep=16pt]{geometry}
 \usepackage[T1]{fontenc}
@@ -11,10 +11,10 @@
 \DeclareMicrotypeSet[expansion]{prose}{encoding=T1,family={rm*,sf*}}
 \UseMicrotypeSet[expansion]{prose}
 \usepackage[hidelinks,bookmarksnumbered=true,bookmarksdepth=2]{hyperref}
-\hypersetup{pdftitle={A minimal Turing degree without a strong minimal cover},
+\hypersetup{pdftitle={Resolution of Yates's Problem: minimal degrees without strong minimal covers},
   pdfauthor={Keshav Srinivasan},
   pdfsubject={Computability theory},
-  pdfkeywords={Turing degrees, Yates's problem, minimal degrees, strong minimal covers, cupping, Lean}}
+  pdfkeywords={Turing degrees, Yates's Problem, minimal degrees, strong minimal covers, cupping, Lean}}
 \setlist{leftmargin=2.1em,topsep=4pt,itemsep=2pt,parsep=0pt}
 \setlist[enumerate]{label=\textup{(\roman*)},ref=\textup{(\roman*)}}
 \newtheorem{theorem}{Theorem}[section]
@@ -54,8 +54,8 @@
 \clubpenalty=8000
 \displaywidowpenalty=8000
 
-\title[A minimal degree without a strong minimal cover]
-  {A minimal Turing degree\\ without a strong minimal cover}
+\title[Resolution of Yates's Problem]
+  {Resolution of Yates's Problem:\\ minimal degrees without strong minimal covers}
 \author{Keshav Srinivasan}
 \address{Department of Mathematical Sciences, Yeshiva University,
   215 Lexington, New York, NY 10016, USA}
@@ -68,8 +68,10 @@
 \begin{document}
 \lefthyphenmin=2 \righthyphenmin=3
 \begin{abstract}
-We answer a question of Yates by constructing a hyperimmune-free minimal
-Turing degree $\ad$ with the cupping property. In particular, $\ad$ has
+Yates's Problem, one of the oldest open problems in computability
+theory, asks whether every minimal Turing degree has a strong minimal
+cover. We answer Yates's Problem negatively, by constructing a
+hyperimmune-free minimal Turing degree $\ad$ with the cupping property. In particular, $\ad$ has
 no strong minimal cover. The construction produces a set $A$ of degree
 $\ad$ and an $A$-computable perfect tree on which the paths comparable
 with $A$ are precisely the paths of degree $\ad$. Any two distinct paths
@@ -77,26 +79,28 @@ together compute $A$. The main step is to arrange that a new
 truth-table choice of directions codes $A$ along the resulting path,
 while preserving the ability to diagonalize on the other paths.
 For any prescribed $\dd\geq\zero''$ we can arrange
-$\ad''=\ad\vee\zero''=\dd$. We give a formalization in Lean~4.
+$\ad''=\ad\vee\zero''=\dd$. We give an end-to-end formalization of this proof
+in Lean with no extra axioms.
 \end{abstract}
 \maketitle
 
 \section{Introduction}\label{sec:intro}
 
-In the study of initial segments of the Turing degrees \cite{Yates},
-one can ask whether every two-element initial segment extends to a
-three-element chain which is itself an initial segment. Equivalently,
-can one always add a single degree at the top without introducing
-any further predecessors?
+We settle one of the oldest open problems in computability theory.
+Yates's Problem, which Ishmukhametov \cite[p.~81]{Ish} dates to 1970,
+arose from the study of initial segments of the Turing degrees
+\cite{LewisSurvey,Yates}. Given a two-element initial segment, can one
+always extend it to a three-element chain that is itself an initial
+segment?
 
 A degree $\ad$ is \emph{minimal} if $\zero$ is its only strict predecessor. A \emph{strong minimal cover} of
 $\ad$ is a degree $\bd>\ad$ such that
 \[
              \{\cd:\cd<\bd\}=\{\cd:\cd\leq\ad\}.
 \]
-The question above is precisely Yates's question
-\cite[Question~1.1]{LewisSurvey}. Does every minimal degree have a
-strong minimal cover? We give a negative answer.
+In these terms, Yates's Problem \cite[Question~1.1]{LewisSurvey}
+asks whether every minimal degree has a strong minimal cover. We give
+a negative answer.
 
 A degree $\ad$ has the \emph{cupping property} if for each $\bd>\ad$
 there is a $\cd<\bd$ with $\ad\vee\cd=\bd$. Such a $\cd$ is necessarily
@@ -1561,14 +1565,16 @@ This proves Theorem~\ref{thm:jump}.
 
 \section{The Lean formalization}\label{sec:lean}
 
-The accompanying project \code{Yates-formalization} formalizes
-Theorems~\ref{thm:main} and~\ref{thm:jump} in Lean~4 \cite{Lean}
-using mathlib \cite{mathlib}.%
-\ifx\YatesRepository\empty\else
-\ The source is available at \expandafter\url\expandafter{\YatesRepository}.%
-\fi
-\ The entry point for the main theorem is \code{Yates.lean} in the
-project's \code{Yates} directory. Within the namespace \code{Yates},
+We formalized Theorems~\ref{thm:main} and~\ref{thm:jump} in
+Lean~4 \cite{Lean} with mathlib \cite{mathlib}. The code is available~at
+\begin{center}
+\small\expandafter\url\expandafter{\YatesRepository}
+\end{center}
+\noindent
+This section describes commit
+\href{\YatesRepository/tree/c769f14b115a1cf8fa82bd346d669f08697ecfb4}{\code{c769f14b115a}}.
+The main theorem is in \code{Yates/Yates.lean}.
+In the namespace \code{Yates},
 \code{main} asserts the existence of an atom which is hyperimmune-free
 and has the cupping property. The declaration \code{yates} gives an
 atom with no strong minimal cover, and \code{negative\_answer} proves
@@ -1693,6 +1699,15 @@ The SHA-256 digest of the single-file version \code{YatesFull.lean} is
 5ca4dce5de2df0fb1c856c4e440b3b4694134b5be2f0847e161cf94836e412e0
 \end{center}
 
+\section*{AI Disclosure}
+GPT-6.3 Astra was used in developing the proof and the accompanying
+Lean formalization. GPT-6.3 Astra Pro was also used to organize, draft,
+revise, and check the exposition and its correspondence with the Lean
+formalization. The author is responsible for the mathematical content,
+the references, and the decision to publish the paper and the code.
+The precise scope of the formal development and its reproducibility
+procedures are described in section~\ref{sec:lean}.
+
 \begin{thebibliography}{99}
 \bibitem{CGM}
 M. Cai, N. Greenberg and M. McInerney,
@@ -1704,6 +1719,12 @@ L. de Moura and S. Ullrich,
 \doi{10.1007/978-3-030-79876-5_37}{The Lean 4 theorem prover and programming language},
 in \emph{Automated Deduction---CADE 28}, Lecture Notes in Computer
 Science \textbf{12699}, Springer, Cham, 2021, 625--635.
+
+\bibitem{Ish}
+S. Ishmukhametov,
+\doi{10.1515/9783110807486.81}{Weak recursive degrees and a problem of Spector},
+in \emph{Recursion Theory and Complexity} (Kazan, 1997),
+de Gruyter Ser. Log. Appl. \textbf{2}, de Gruyter, Berlin, 1999, 81--88.
 
 \bibitem{KL}
 M. Kumabe and A. E. M. Lewis,
@@ -1748,10 +1769,5 @@ C. E. M. Yates,
 Part II: Minimal degrees},
 J. Symbolic Logic \textbf{35} (1970), 243--266.
 \end{thebibliography}
-
-\section*{AI disclosure}
-The author used OpenAI's GPT-6.3 Astra in developing the mathematical
-proof, generating the Lean formalization, and drafting and revising
-the manuscript. The author takes responsibility for the paper.
 
 \end{document}

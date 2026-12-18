@@ -1,4 +1,4 @@
-# A minimal Turing degree without a strong minimal cover
+# Resolution of Yates’s Problem: minimal degrees without strong minimal covers
 
 **Keshav Srinivasan**  
 Department of Mathematical Sciences, Yeshiva University
@@ -53,6 +53,6 @@ The last command rechecks the finite-oracle results and their dependencies in an
 
 The Lean sources and build manifests in `Yates` come from the project identified by the first checksum on page 3 of the guide. The checksum of `YatesFull.lean` also appears in Section 12 of the paper. [SHA256SUMS](SHA256SUMS) lists the hash of every other distributed file in this bundle. No compiled files or local dependency overrides are required in the archive.
 
-## AI disclosure
+## AI Disclosure
 
-The author used OpenAI’s GPT-6.3 Astra in developing the mathematical proof, generating the Lean formalization, and drafting and revising the paper.
+GPT-6.3 Astra was used in developing the proof and the accompanying Lean formalization. GPT-6.3 Astra Pro was also used to organize, draft, revise, and check the exposition and its correspondence with the Lean formalization. The author is responsible for the mathematical content, the references, and the decision to publish the paper and the code. The precise scope of the formal development and its reproducibility procedures are described in section 12.
