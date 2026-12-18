@@ -1,0 +1,312 @@
+Verification of the Lean formalization of Yates’ problem
+15 December 2026
+
+The commands below ran in a new extraction of the extended project on Windows.
+The project started with no build products. Lake used the local, pinned
+dependency checkouts below. No local overrides are distributed. The optional
+library was built from its own manifest. Progress traces are omitted.
+
+Lean (version 4.21.0, x86_64-w64-windows-gnu, commit 6741444a63ee, Release)
+Lake version 5.0.0-6741444 (Lean version 4.21.0)
+
+Dependencies in the proof project
+mathlib            308445d7985027f538e281e18df29ca16ede2ba3
+plausible          c4aa78186d388e50a436e8362b947bae125a2933
+LeanSearchClient   6c62474116f525d2814f0157bb468bf3a4f9f120
+importGraph        d07bd64f1910f1cc5e4cc87b6b9c590080e7a457
+proofwidgets       6980f6ca164de593cb77cd03d8eac549cc444156
+aesop              8ff27701d003456fd59f13a9212431239d902aef
+Qq                 e9c65db4823976353cd0bb03199a172719efbeb7
+batteries          8d2067bf518731a70a255d4a61b5c103922c772e
+Cli                7c6aef5f75a43ebbba763b44d535175a1b04c9e0
+
+Dependencies of the optional checker
+batteries          8d2067bf518731a70a255d4a61b5c103922c772e
+lean4lean          143d58a3e14e1e5e344fd1a18ee506329b48c307
+
+SHA-256 of the extended source project
+421996d348921fc24667b363e3b2638c7389d54efb0bccad72ceb77c517c9edc
+
+
+lake --no-ansi --no-cache --wfail build
+---------------------------------------
+✔ [909/970] Built Audit.Checker
+✔ [910/970] Built Audit.Expected
+✔ [912/970] Built Yates.Basic
+✔ [913/970] Built Yates.Recur
+✔ [914/970] Built Yates.Lists
+✔ [915/970] Built Yates.Finite
+✔ [916/970] Built Yates.Oracle
+✔ [917/970] Built Yates.Machine
+✔ [918/970] Built Yates.Table
+✔ [919/970] Built Yates.Compact
+✔ [920/970] Built Yates.Sparse
+✔ [921/970] Built Yates.Levels
+✔ [922/970] Built Yates.Paths
+✔ [923/970] Built Yates.Pull
+✔ [924/970] Built Yates.Cover
+✔ [925/970] Built Yates.Guides
+✔ [926/970] Built Yates.Blocks
+✔ [927/970] Built Yates.Fresh
+✔ [928/970] Built Yates.Color
+✔ [929/970] Built Yates.Marker
+✔ [930/970] Built Yates.Trials
+✔ [931/970] Built Yates.Grid
+✔ [932/970] Built Yates.Condition
+✔ [933/970] Built Yates.Upgrade
+✔ [934/970] Built Yates.Activate
+✔ [935/970] Built Yates.Stages
+✔ [936/970] Built Yates.Batch
+✔ [937/970] Built Yates.Bound
+✔ [938/970] Built Yates.Site
+✔ [939/970] Built Yates.Separate
+✔ [940/970] Built Yates.Degrees
+✔ [941/970] Built Yates
+✔ [942/970] Built Yates.Antichain
+✔ [943/970] Built Yates.Avoidance
+✔ [944/970] Built Yates.Trees
+✔ [945/970] Built Yates.LabelTree
+✔ [946/970] Built Yates.Schedule
+✔ [947/970] Built Yates.Programs
+✔ [948/970] Built Yates.PathColor
+✔ [949/970] Built Yates.ColorDensity
+✔ [950/970] Built Yates.Universal
+✔ [951/970] Built Yates.Jump
+✔ [952/970] Built Yates.Names
+✔ [953/970] Built Yates.Effective
+✔ [954/970] Built Yates.Indices
+✔ [955/970] Built Yates.ClassCode
+✔ [956/970] Built Yates.GuideCode
+✔ [957/970] Built Yates.StateCode
+✔ [958/970] Built Yates.GridCode
+✔ [959/970] Built Yates.PathTests
+✔ [960/970] Built Yates.Frame
+✔ [961/970] Built Yates.Prepared
+✔ [962/970] Built Yates.Witnesses
+✔ [963/970] Built Yates.CheckWitnesses
+✔ [964/970] Built Yates.StepTests
+✔ [965/970] Built Yates.Run
+✔ [966/970] Built Yates.Comparability
+✔ [967/970] Built Yates.JumpSpecification
+✔ [968/970] Built Yates.SetForm
+✔ [969/970] Built Yates.Further
+Build completed successfully.
+
+
+lake env lean Check.lean
+------------------------
+Yates.main : ∃ a, IsAtom a ∧ Yates.HyperimmuneFree a ∧ Yates.Cupping a
+Yates.yates : ∃ a, IsAtom a ∧ ¬∃ b, a < b ∧ ∀ c < b, c ≤ a
+Yates.negative_answer : ¬∀ (a : Yates.Degree), IsAtom a → ∃ b, a < b ∧ ∀ c < b, c ≤ a
+Yates.yates_sets :
+  let R := fun A B =>
+    TuringReducible (fun n => Part.some (if n ∈ A then 1 else 0)) fun n => Part.some (if n ∈ B then 1 else 0);
+  ∃ A, ¬R A ∅ ∧ (∀ (C : Set ℕ), R C A → R C ∅ ∨ R A C) ∧ ¬∃ B, R A B ∧ ¬R B A ∧ ∀ (C : Set ℕ), R C B → ¬R B C → R C A
+'Yates.exists_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.minimal_without_strong_minimal_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.yates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.negative_answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.yates_sets' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+
+lake env lean CheckFurther.lean
+-------------------------------
+structure Yates.ExampleDegree (a : Yates.Degree) : Prop
+number of parameters: 1
+fields:
+  Yates.ExampleDegree.minimal : IsAtom a
+  Yates.ExampleDegree.no_cover : ¬∃ b, a < b ∧ ∀ c < b, c ≤ a
+  Yates.ExampleDegree.dominated : Yates.HyperimmuneFree a
+  Yates.ExampleDegree.cups : Yates.Cupping a
+  Yates.ExampleDegree.antichains : ∀ b > a, Yates.FullAntichain a b
+  Yates.ExampleDegree.diagonal : ∃ f, Yates.degree f ≤ a ∧ Yates.DNR f
+  Yates.ExampleDegree.changes : ∃ f, Yates.degree f ≤ a ∧ Yates.FPF f
+  Yates.ExampleDegree.avoids : ∃ f, Yates.degree f ≤ a ∧ ∀ (φ : ℕ →. ℕ), Nat.Partrec φ → ∃ N, ∀ n > N, f n ∉ φ n
+  Yates.ExampleDegree.no_basis : ¬Yates.Tree.TreeBasis a
+  Yates.ExampleDegree.no_avoidance : ¬Yates.Tree.PerfectlyConeAvoiding a
+  Yates.ExampleDegree.branch : ∀ (T : Yates.Word → Prop),
+      Yates.Tree.Perfect T → Yates.Tree.deg T ≤ a → ∃ y, Yates.Tree.Branch T y ∧ Yates.degree y = a
+constructor:
+  Yates.ExampleDegree.mk {a : Yates.Degree} (minimal : IsAtom a) (no_cover : ¬∃ b, a < b ∧ ∀ c < b, c ≤ a)
+    (dominated : Yates.HyperimmuneFree a) (cups : Yates.Cupping a) (antichains : ∀ b > a, Yates.FullAntichain a b)
+    (diagonal : ∃ f, Yates.degree f ≤ a ∧ Yates.DNR f) (changes : ∃ f, Yates.degree f ≤ a ∧ Yates.FPF f)
+    (avoids : ∃ f, Yates.degree f ≤ a ∧ ∀ (φ : ℕ →. ℕ), Nat.Partrec φ → ∃ N, ∀ n > N, f n ∉ φ n)
+    (no_basis : ¬Yates.Tree.TreeBasis a) (no_avoidance : ¬Yates.Tree.PerfectlyConeAvoiding a)
+    (branch :
+      ∀ (T : Yates.Word → Prop),
+        Yates.Tree.Perfect T → Yates.Tree.deg T ≤ a → ∃ y, Yates.Tree.Branch T y ∧ Yates.degree y = a) :
+    Yates.ExampleDegree a
+Yates.prescribed_jump (d : Yates.Degree) (b : Yates.degreeJump (Yates.degreeJump ⊥) ≤ d) :
+  ∃ a, Yates.ExampleDegree a ∧ Yates.degreeJump (Yates.degreeJump a) = d ∧ a ⊔ Yates.degreeJump (Yates.degreeJump ⊥) = d
+Yates.low₂_example :
+  ∃ a, Yates.ExampleDegree a ∧ Yates.degreeJump (Yates.degreeJump a) = Yates.degreeJump (Yates.degreeJump ⊥)
+Yates.low₂_counterexample :
+  ∃ a,
+    IsAtom a ∧
+      Yates.degreeJump (Yates.degreeJump a) = Yates.degreeJump (Yates.degreeJump ⊥) ∧ ¬∃ b, a < b ∧ ∀ c < b, c ≤ a
+Yates.tree_counterexample :
+  ∃ a, IsAtom a ∧ Yates.Cupping a ∧ ¬Yates.Tree.TreeBasis a ∧ ¬Yates.Tree.PerfectlyConeAvoiding a
+Yates.antichain : ∃ a, IsAtom a ∧ Yates.HyperimmuneFree a ∧ ∀ b > a, Yates.FullAntichain a b
+Yates.jump_control (d : Yates.Degree) (b : Yates.degree Yates.J₂ ≤ d) :
+  ∃ x,
+    Yates.Target x ∧
+      Yates.degreeJump (Yates.degreeJump (Yates.degree x)) = d ∧ Yates.degree x ⊔ Yates.degree Yates.J₂ = d
+Yates.degreeJump_spec (a : Yates.Degree) : Yates.GreatestDomain a (Yates.degreeJump a)
+Yates.complete_domain {x : Yates.RealN} {f : ℕ →. ℕ} (u : TuringReducible f (Yates.tot x)) :
+  ∃ g, Computable g ∧ ∀ (i : ℕ), i ∈ Yates.domSet f ↔ g i ∈ Yates.haltSet x
+Yates.SetForm.extended_sets :
+  (∀ (A : Set ℕ), ∃ B, Yates.SetForm.jumpRep A B) ∧
+    ∀ (U V D : Set ℕ),
+      Yates.SetForm.jumpRep ∅ U →
+        Yates.SetForm.jumpRep U V →
+          Yates.SetForm.red V D →
+            ∃ A W,
+              Yates.SetForm.minimalSet A ∧
+                Yates.SetForm.noCover A ∧
+                  Yates.SetForm.dominated A ∧
+                    Yates.SetForm.cups A ∧
+                      Yates.SetForm.jumpRep A W ∧ Yates.SetForm.jumpRep W D ∧ Yates.SetForm.joinRep A V D
+'Yates.prescribed_jump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.low₂_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.low₂_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.tree_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.antichain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.jump_control' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.degreeJump_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.complete_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.SetForm.extended_sets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.greatestDomain_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.Target.path_tt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.Target.dense_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.Target.only_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.Target.avoidance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.Target.dnr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.Target.fixedPointFree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.Target.branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.Target.not_basis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Yates.Target.not_perfectly_cone_avoiding' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+
+lake env lean Replay.lean
+-------------------------
+Collected 1790 declarations from 30 project modules
+Axioms across the replayed declarations #[propext, Quot.sound, Classical.choice]
+Kernel replay passed. Yates.yates_sets has the expected type.
+
+
+lake env lean ReplayFurther.lean
+--------------------------------
+Collected 2545 declarations from 58 project modules
+Axioms across the replayed declarations #[propext, Quot.sound, Classical.choice]
+Yates.yates_sets has the expected type.
+Yates.SetForm.extended_sets has the expected type.
+Kernel replay passed.
+
+
+lake env lean -s 131072 --run FromEmpty.lean core
+-------------------------------------------------
+Accepted 7927 declaration groups from an empty environment.
+Matched Yates.yates_sets against Audit.statement.
+
+
+lake env lean -s 131072 --run FromEmpty.lean
+--------------------------------------------
+Accepted 8767 declaration groups from an empty environment.
+Matched Yates.yates_sets against Audit.statement.
+Matched Yates.SetForm.extended_sets against Audit.stronger.
+
+
+Optional library build in the optional directory
+------------------------------------------------
+info: batteries: cloning https://github.com/leanprover-community/batteries
+info: batteries: checking out revision '8d2067bf518731a70a255d4a61b5c103922c772e'
+info: lean4lean: cloning https://github.com/digama0/lean4lean
+info: lean4lean: checking out revision '143d58a3e14e1e5e344fd1a18ee506329b48c307'
+✔ [2/41] Built Lean4Lean.Declaration
+✔ [3/41] Built Lean4Lean.List
+✔ [4/41] Built Lean4Lean.Stream
+✔ [5/41] Built Lean4Lean.Level
+✔ [6/41] Built Lean4Lean.Expr
+✔ [7/41] Built Lean4Lean.Instantiate
+✔ [8/41] Built Lean4Lean.LocalContext
+✔ [9/41] Built Lean4Lean.ForEachExprV
+✔ [12/41] Built Batteries.Control.ForInStep.Basic
+✔ [13/41] Built Batteries.Data.Array.Init.Lemmas
+✔ [14/41] Built Batteries.CodeAction.Attr
+✔ [15/41] Built Batteries.Tactic.SeqFocus
+✔ [16/41] Built Batteries.Util.Panic
+✔ [17/41] Built Batteries.Data.List.Init.Lemmas
+✔ [18/41] Built Batteries.Util.ProofWanted
+✔ [19/41] Built Batteries.Tactic.Init
+✔ [20/41] Built Batteries.Control.ForInStep.Lemmas
+✔ [21/41] Built Batteries.Tactic.OpenPrivate
+✔ [22/41] Built Batteries.Tactic.Lint.Basic
+✔ [23/41] Built Batteries.CodeAction.Basic
+✔ [24/41] Built Lean4Lean.Environment.Basic
+✔ [25/41] Built Batteries.Tactic.Lint.Misc
+✔ [26/41] Built Batteries.CodeAction.Deprecated
+✔ [27/41] Built Lean4Lean.Inductive.Reduce
+✔ [28/41] Built Lean4Lean.Quot
+✔ [29/41] Built Batteries.Tactic.Alias
+✔ [30/41] Built Batteries.Data.Array.Basic
+✔ [31/41] Built Batteries.Data.List.Basic
+✔ [32/41] Built Batteries.Data.List.Lemmas
+✔ [33/41] Built Batteries.Data.Array.Lemmas
+✔ [34/41] Built Batteries.Data.UnionFind.Basic
+✔ [35/41] Built Lean4Lean.EquivManager
+✔ [36/41] Built Lean4Lean.TypeChecker
+✔ [37/41] Built Lean4Lean.Inductive.Add
+✔ [38/41] Built Lean4Lean.Primitive
+✔ [39/41] Built Lean4Lean.Environment
+✔ [40/41] Built Lean4Lean
+Build completed successfully.
+
+
+lake env lean -s 131072 --run SecondKernel.lean with the optional library
+-------------------------------------------------------------------------
+Accepted 8767 declaration groups from an empty environment.
+Matched Yates.yates_sets against Audit.statement.
+Matched Yates.SetForm.extended_sets against Audit.stronger.
+
+
+Single-file check
+-----------------
+lake env lean -DwarningAsError=true ../YatesFull.lean
+The output exactly matched the concatenated Check and CheckFurther reports above.
+
+
+Finite-oracle formulation
+-------------------------
+lake env lean -DwarningAsError=true --root=.. -o ../YatesOracle.olean ../YatesOracle.lean
+FiniteOracle.witnesses :
+  ∃ A,
+    (¬Computable fun n => if n ∈ A then 1 else 0) ∧
+      (∀ (X : Set ℕ), Reads X A → (Computable fun n => if n ∈ X then 1 else 0) ∨ Reads A X) ∧
+        ∀ (B : Set ℕ),
+          Reads A B →
+            ¬Reads B A →
+              ∃ X, Reads X B ∧ ¬Reads B X ∧ ¬Reads X A ∧ ¬Reads A X ∧ ∀ (Z : Set ℕ), Reads A Z → Reads X Z → Reads B Z
+'FiniteOracle.reads_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteOracle.computable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteOracle.witnesses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiniteOracle.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+
+lake env lean -s 131072 --run ../CheckOracle.lean
+-------------------------------------------------
+Accepted 7940 declaration groups from an empty environment.
+Matched FiniteOracle.counterexample against FiniteOracle.Statement.
+
+
+Controls on altered specifications in temporary copies
+------------------------------------------------------
+Reversing the last reduction in the core statement produced the following result.
+uncaught exception: Unexpected type for Yates.yates_sets
+
+Reversing the last jump in the extended statement produced the following result.
+BadExtended.lean:134:0: error: Mismatch in the theorem with prescribed double jump
+
+Read Yates/Verification.md for the checkers’ shared assumptions and the limits
+of the evidence, including a separate, unsuccessful con-leche compatibility test.
+The informal manuscript is outside the scope of the kernel checks.

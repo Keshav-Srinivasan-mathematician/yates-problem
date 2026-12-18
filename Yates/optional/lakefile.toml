@@ -1,0 +1,13 @@
+name = "yates-check"
+defaultTargets = ["Lean4Lean"]
+
+[[require]]
+name = "lean4lean"
+git = "https://github.com/digama0/lean4lean"
+rev = "143d58a3e14e1e5e344fd1a18ee506329b48c307"
+
+[[require]]
+name = "batteries"
+scope = "leanprover-community"
+git = "https://github.com/leanprover-community/batteries"
+rev = "8d2067bf518731a70a255d4a61b5c103922c772e"

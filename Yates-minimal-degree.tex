@@ -1,0 +1,1757 @@
+% Standalone manuscript. Run pdflatex twice, or use latexmk -pdf.
+% All references are included below.
+\documentclass[11pt,reqno]{amsart}
+% Optional. Put the public repository URL inside the braces when available.
+\def\YatesRepository{}
+\usepackage[letterpaper,textwidth=6.18in,textheight=8.77in,centering,
+            headheight=14pt,headsep=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amssymb,mathtools,microtype,booktabs,enumitem}
+\DeclareMicrotypeSet[expansion]{prose}{encoding=T1,family={rm*,sf*}}
+\UseMicrotypeSet[expansion]{prose}
+\usepackage[hidelinks,bookmarksnumbered=true,bookmarksdepth=2]{hyperref}
+\hypersetup{pdftitle={A minimal Turing degree without a strong minimal cover},
+  pdfauthor={Keshav Srinivasan},
+  pdfsubject={Computability theory},
+  pdfkeywords={Turing degrees, Yates's problem, minimal degrees, strong minimal covers, cupping, Lean}}
+\setlist{leftmargin=2.1em,topsep=4pt,itemsep=2pt,parsep=0pt}
+\setlist[enumerate]{label=\textup{(\roman*)},ref=\textup{(\roman*)}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\numberwithin{equation}{section}
+\newcommand{\N}{\omega}
+\newcommand{\up}{\upharpoonright}
+\newcommand{\T}{\leq_T}
+\newcommand{\nT}{\nleq_T}
+\newcommand{\ttred}{\leq_{\mathrm{tt}}}
+\newcommand{\zero}{\mathbf{0}}
+\newcommand{\ad}{\mathbf{a}}
+\newcommand{\bd}{\mathbf{b}}
+\newcommand{\cd}{\mathbf{c}}
+\newcommand{\dd}{\mathbf{d}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\WW}{\mathcal{W}}
+\newcommand{\LL}{\mathcal{L}}
+\newcommand{\RR}{\mathcal{R}}
+\newcommand{\CC}{\mathcal{C}}
+\newcommand{\DD}{\mathcal{D}}
+\newcommand{\AArr}{\mathcal{A}}
+\newcommand{\good}{\operatorname{Obey}}
+\newcommand{\Fol}{\operatorname{follow}}
+\newcommand{\Rt}{\operatorname{route}}
+\newcommand{\Tot}{\operatorname{Tot}}
+\newcommand{\code}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{\emph{#2}}}
+\newcommand{\step}[1]{\par\smallskip\noindent\emph{#1.}\enspace}
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+\widowpenalty=8000
+\clubpenalty=8000
+\displaywidowpenalty=8000
+
+\title[A minimal degree without a strong minimal cover]
+  {A minimal Turing degree\\ without a strong minimal cover}
+\author{Keshav Srinivasan}
+\address{Department of Mathematical Sciences, Yeshiva University,
+  215 Lexington, New York, NY 10016, USA}
+\email{ksrinivasan@gwu.edu}
+\date{December 15, 2026}
+\subjclass[2020]{Primary 03D28}
+\keywords{Turing degrees, minimal degrees, strong minimal covers, cupping property,
+  hyperimmune-free degrees, perfect trees}
+
+\begin{document}
+\lefthyphenmin=2 \righthyphenmin=3
+\begin{abstract}
+We answer a question of Yates by constructing a hyperimmune-free minimal
+Turing degree $\ad$ with the cupping property. In particular, $\ad$ has
+no strong minimal cover. The construction produces a set $A$ of degree
+$\ad$ and an $A$-computable perfect tree on which the paths comparable
+with $A$ are precisely the paths of degree $\ad$. Any two distinct paths
+together compute $A$. The main step is to arrange that a new
+truth-table choice of directions codes $A$ along the resulting path,
+while preserving the ability to diagonalize on the other paths.
+For any prescribed $\dd\geq\zero''$ we can arrange
+$\ad''=\ad\vee\zero''=\dd$. We give a formalization in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+In the study of initial segments of the Turing degrees \cite{Yates},
+one can ask whether every two-element initial segment extends to a
+three-element chain which is itself an initial segment. Equivalently,
+can one always add a single degree at the top without introducing
+any further predecessors?
+
+A degree $\ad$ is \emph{minimal} if $\zero$ is its only strict predecessor. A \emph{strong minimal cover} of
+$\ad$ is a degree $\bd>\ad$ such that
+\[
+             \{\cd:\cd<\bd\}=\{\cd:\cd\leq\ad\}.
+\]
+The question above is precisely Yates's question
+\cite[Question~1.1]{LewisSurvey}. Does every minimal degree have a
+strong minimal cover? We give a negative answer.
+
+A degree $\ad$ has the \emph{cupping property} if for each $\bd>\ad$
+there is a $\cd<\bd$ with $\ad\vee\cd=\bd$. Such a $\cd$ is necessarily
+incomparable with $\ad$, so its existence precludes $\bd$ from being a
+strong minimal cover. A degree is \emph{hyperimmune-free} if every
+total numerical function of degree below or equal to it has a
+computable upper bound.
+
+\begin{theorem}\label{thm:main}
+There is a hyperimmune-free minimal Turing degree with the cupping
+property. Consequently, some minimal Turing degree has no strong
+minimal cover.
+\end{theorem}
+
+In fact we obtain the following control over the second jump.
+
+\begin{theorem}\label{thm:jump}
+For every $\dd\geq\zero''$ there is a degree $\ad$ as in
+Theorem~\ref{thm:main} such that
+\[
+                       \ad''=\ad\vee\zero''=\dd.
+\]
+In particular, the example can be chosen low$_2$.
+\end{theorem}
+
+Spector \cite{Spector} raised the more general problem of characterizing
+the degrees with strong minimal covers. Lewis
+\cite[Theorem~4.3]{LewisHIF} proved that every hyperimmune-free degree
+which is not fixed-point-free has a strong minimal cover. A degree is \emph{fixed-point-free} if it computes a
+total function $g$ such that $\varphi_{g(e)}\ne\varphi_e$ for every
+$e$, in a standard numbering of the partial computable functions.
+Kumabe and Lewis \cite{KL} constructed a fixed-point-free minimal
+degree. Cai, Greenberg and McInerney \cite[\S3]{CGM} constructed a
+minimal degree which computes a diagonally nonrecursive function and
+has a strong minimal cover. We prove directly in Section~\ref{sec:further}
+that our example also computes a diagonally nonrecursive function.
+Thus both possibilities for strong minimal covers occur among such
+minimal degrees.
+
+\subsection*{The idea of the proof}
+For now, a perfect tree is a nonempty, downward closed subset of $2^{<\N}$ in which each node has two
+incompatible extensions. A familiar way to cup a set $A$ to a set $B>_T A$ is to use the bits
+of $B$ to choose left or right at successive splits of an $A$-computable perfect tree
+$T$ \cite[\S6]{LP}. If $Y$ is the path so obtained, then
+\begin{equation}\label{eq:join}
+                        A\oplus Y\equiv_T B.
+\end{equation}
+Indeed, knowing the tree and the path, one can read off every
+direction. It suffices to ensure that $Y$ does not compute $A$.
+
+For a minimal degree there is a difficulty with this plan. By a theorem
+of Lewis \cite{LewisTree}, if $A$ has minimal degree, every
+$A$-computable perfect tree has a path of degree $\deg_T(A)$. Thus we cannot
+exclude the entire cone above $A$ from $[T]$. Fortunately,
+\eqref{eq:join} already implies $Y\nT A$. Hence it suffices to construct
+a tree $T_A$ on which
+\begin{equation}\label{eq:comparable}
+           A\T Y\quad\Longrightarrow\quad Y\T A
+           \qquad (Y\in[T_A]).
+\end{equation}
+The paths of degree $\deg_T(A)$ will be dense in $[T_A]$. They also
+play a role in establishing minimality.
+
+We construct $A$ as an infinite sequence of rows of labels for the
+edges of a full binary tree. An \emph{address} $D\in 2^\N$ specifies the
+successive directions, and $\Fol(A,D)$ is the sequence of labels read
+along the way. The address of a label path $Y$ is denoted by
+$\Rt(A,Y)$. We code sequences over computably given finite alphabets
+by binary reals using fixed computable field lengths. We freely pass
+between the two presentations. In particular $A$ can also be regarded
+as a set of natural numbers.
+
+A \emph{truth-table map} is given by a computable sequence of finite
+tables, one per output coordinate, with a computable bound on the
+input prefix used by each table. For a hyperimmune-free $A$, every
+set $W\T A$ has the form $p(A)$ for such a map. To see this, bound the
+running time of the reduction on $A$ by a computable function and use
+a default output on timeout. Unfolding the finitely many computations
+gives the tables.
+
+In addition to noncomputability and hyperimmune-freeness, we arrange
+three properties of the assignment $A$.
+\begin{enumerate}[label=\textup{(\Alph*)},ref=\textup{(\Alph*)}]
+\item\label{req:recover} \emph{Recovery.} For every truth-table map $p$
+into $2^\N$, $A\T\Fol(A,p(A))$.
+\item\label{req:fiber} \emph{Common paths.} For every truth-table map $p$
+into $2^\N$, if $W=p(A)$ is noncomputable,
+there is an effectively closed class $P$ of legal assignments containing
+$A$ such that any two members of $P$ with the same $p$-value have a
+common label path.
+\item\label{req:exclude} \emph{Exclusion.} Every path of $T_A$ which
+computes $A$ is computable from $A$.
+\end{enumerate}
+
+Suppose $\zero<\deg_T(W)<\deg_T(A)$. Apply \ref{req:fiber} to a
+truth-table reduction of $W$ to $A$. The fiber of $W$ in $P$ is
+effectively closed relative to $W$. If it is a singleton, $W$ computes
+$A$. Otherwise the incidence conditions on our labels will imply
+that the whole fiber has a unique common path, computable from $W$.
+Its address is computable from $A$, so \ref{req:recover} again gives
+$A\T W$. This proves minimality. Property~\ref{req:exclude} gives
+cupping by \eqref{eq:join}.
+
+\subsection*{How the requirements coexist}
+The source of information available to an individual path is a
+single label in each row. We choose the labels so that any two of them
+in one row determine all preceding rows. We can also arrange, on
+selected levels, that even one label determines the preceding rows
+when the path follows a designated truth-table address. Elsewhere we
+use an auxiliary integer in the row to diagonalize against proposed
+computations from a single path.
+
+The difficulty is that a new address can depend on arbitrarily late
+rows. A finite history determines only an initial segment of the
+address, and earlier requirements may already restrict the class of
+assignments. We work with finite intervals of levels, called blocks.
+At each starting word we specify which sets of endpoints we can
+require \emph{all} its descendants to enter. These families of
+requests compose when adjacent blocks are joined. A closed class has
+\emph{room} if it meets every admissible finite refinement.
+
+Section~\ref{sec:activate} proves the key extension lemma. If coding a
+new address failed on every tail, we could choose many disjoint
+intervals witnessing failure. We form one block in which a continuation
+need only realize \emph{one} of these failures. A counting argument
+lets us choose the interval after seeing all the requests at a
+history. The resulting block is admissible under the old rules, yet
+its set of continuations misses the entire closed class. This
+contradicts room. The other two main steps are the separation of
+equal-output fibers in Section~\ref{sec:separate} and diagonalization
+on paths in Section~\ref{sec:marker}. We assemble the construction in
+Section~\ref{sec:assembly}. Section~\ref{sec:further} gives the
+consequences for perfect trees and the second jump, and
+Section~\ref{sec:lean} describes the formalization.
+
+\section{Labels, histories and common paths}\label{sec:labels}
+
+At depth $n$ the edges are indexed by the strings in $2^{n+1}$.
+Write $d_n=2^{n+1}$. A row consists of an ordered $d_n$-tuple of
+distinct labels from a finite alphabet $Q_n$, together with a
+\emph{marker}
+\[
+                 z_n\in Z_n=\{0,\ldots,(n+1)(2^n+1)\}.
+\]
+The marker is visible to the assignment. A path sees only the edge
+labels. For a row sequence $A$, we write $A\up n$ for its first $n$
+rows, and $z_n(A)$ for its marker at row $n$. A word of length $n$
+is an element of $\WW_n=\prod_{m<n}Q_m$.
+
+The finite set $\HH_n$ of possible histories of length $n$ is known
+when we choose row $n$. Initially $\HH_0=\{\varnothing\}$. We make a
+finite list of tuples for row $n$, each tagged by a history in
+$\HH_n$. The set $\HH_{n+1}$ consists of all histories in $\HH_n$
+extended by any listed tuple with any marker. An extension is
+\emph{legal} at row $n$ if the tag of its tuple is the actual history
+of length $n$. We keep histories with incorrect earlier tags in
+$\HH_{n+1}$, since our finite arguments will work above every starting
+history. An assignment is legal if all its rows are legal.
+
+Write $V(h)\subseteq\WW_n$ for the $2^n$ words obtained by following
+the addresses of length $n$ in $h\in\HH_n$. Each word in $V(h)$
+has a unique address there. The paths of $T_A$ are the sequences
+$Y$ with $Y\up n\in V(A\up n)$ for all $n$. Replacing labels by
+their binary codes and inserting all intermediate prefixes gives a
+perfect binary tree computable in $A$. Both $\Fol$ and $\Rt$ are
+computable from their indicated arguments.
+
+\subsection*{Finite incidence}
+We use the following finite construction at each level. In speaking of
+intersections, we identify a tuple with its set of entries. A box is an
+ordered product of subsets of the alphabet.
+
+\begin{lemma}\label{lem:sparse}
+Let $H,R\geq1$ and $d\geq2$ be integers. There are arbitrarily large
+integers $a$ for which an alphabet of size $q=Ra$ admits a list of
+ordered $d$-tuples of distinct labels, each carrying one of $H$ tags,
+with the following properties.
+\begin{enumerate}
+\item\label{inc:pair} Distinct entries of the list have at most one label in common.
+\item\label{inc:triple} Three distinct entries cannot meet pairwise in
+three distinct labels.
+\item\label{inc:box} For every tag and every box whose sides have
+size at least $a$, some tuple with that tag lies in the box.
+\end{enumerate}
+The data can be found computably from $H,R,d$ and a lower bound on $a$.
+\end{lemma}
+
+\begin{proof}
+Put
+\[
+       P=(H+1)(2R)^d,\qquad \Delta=4RP(d+H+1)d+1.
+\]
+Choose $M>d(1+(\Delta d)^2)$ as large as desired and put
+$a=4M$, $q=4RM$, $L=(d+H+1)q$. There are at most
+$H2^{dq}<2^L$ tagged boxes to hit. We add at most $PL$ tuples,
+keeping the number of occurrences of each label at most $\Delta$.
+
+Join two distinct labels in a graph if they have occurred together
+in some previous tuple. Its maximum degree is at most $\Delta d$.
+A closed ball of radius two has size at most $1+(\Delta d)^2$.
+At most $PLd/\Delta\leq M$ labels have already occurred $\Delta$
+times. When constructing a new tuple, exclude these labels and the
+closed balls of radius two about coordinates already chosen for the
+tuple. Fewer than $2M$ labels are excluded at any step. In particular
+the new coordinates are distinct. Two of them cannot occur in one
+old tuple, or even in two old tuples that meet. This preserves both
+\ref{inc:pair} and \ref{inc:triple}.
+
+If boxes remain, choose a tag occurring on at least $1/H$ of the
+unhit boxes. Among the boxes of this tag still consistent with the
+coordinates chosen so far, each offers at least $2M$ permitted labels
+at the next coordinate. Counting incidences between boxes and labels
+gives a permitted label retaining at least $2M/q=1/(2R)$ of these
+boxes. The completed tuple therefore hits at least $1/P$ of all
+remaining boxes. Since $(1-1/P)^P\leq 1/2$, every $P$ steps at least
+halve their number. After $PL$ steps none remain. All choices can be
+made by finite search.
+\end{proof}
+
+Use the lemma with $H=H_n=|\HH_n|$ and $d=d_n$. We specify $R=R_n$
+in Section~\ref{sec:blocks} and denote the corresponding side size by
+$a_n$. Thus $|Q_n|=R_na_n$. The tag of a listed tuple is unique by
+\ref{inc:pair}. All row alphabets and history sets are uniformly computable.
+
+\subsection*{Intersection of trees}
+We use effective compactness throughout. In a product of uniformly
+computable nonempty finite sets, emptiness of an effectively closed
+class is a c.e.\ condition on its index. Enumerate the basic cylinders
+in its open complement until finitely many cover the product. Coverage
+is decidable by passing to a common length. This argument relativizes,
+also for finite products of such spaces. In particular, the unique
+member of a singleton effectively closed relative to $W$ is computable
+from $W$, by ruling out the other prefixes at each length.
+
+\begin{lemma}\label{lem:pair}
+Any two distinct paths of a legal assignment $A$ together compute $A$.
+Two distinct legal assignments share at most one path.
+\end{lemma}
+\begin{proof}
+After the first disagreement the paths use different labels at every
+row. The two labels at row $n$ determine its listed tuple by
+Lemma~\ref{lem:sparse}\ref{inc:pair}, hence its tag $A\up n$.
+For any desired row, search for a later disagreement and read the
+tag. The same decoding works in every legal assignment containing both
+paths.
+\end{proof}
+
+\begin{lemma}\label{lem:common}
+Let $P$ be a family of at least two legal assignments whose trees
+meet pairwise in a path. There is a unique path common to the whole
+family. If $P$ is effectively closed relative to $W$, this path is
+computable from $W$.
+\end{lemma}
+\begin{proof}
+For three distinct members, consider their three pairwise common
+paths. If two coincide, all three coincide by Lemma~\ref{lem:pair}.
+Otherwise, at a sufficiently late row the three histories are distinct
+and the three intersection labels are distinct. Indeed, each pair of
+paths belongs to one tree and has already disagreed there. The three
+tuples have different tags, contradicting
+Lemma~\ref{lem:sparse}\ref{inc:triple}. Fixing two members now proves
+the assertion for an arbitrary family.
+
+Fix a length $r$ at which two members differ. The triples $(X,X',Y)$
+with $X,X'\in P$, $X\up r\ne X'\up r$ and $Y\in[T_X]\cap[T_{X'}]$
+form a nonempty effectively closed class relative to $W$. Its path
+coordinate has just one possible value. Emptiness tests on triples
+with a prescribed path prefix compute this value from $W$. The integer
+$r$ is a finite parameter in the reduction.
+\end{proof}
+
+\section{Families of requests}\label{sec:requests}
+
+Fix $r<t$ and $w\in\WW_r$. Write
+$\Omega_{w,t}=\{v\in\WW_t:w\preceq v\}$, where $\preceq$ denotes
+initial segment. For $U\subseteq\Omega_{w,t}$ and $w\preceq v$ write
+$U_v=U\cap\Omega_{v,t}$. A \emph{request} $U$ at $w$ asks for a
+continuation in which every descendant of $w$ at depth $t$ belongs to
+$U$. Which requests must be met will depend on what we know about the
+address of $w$.
+
+\subsection*{Covering numbers}
+On a nonempty finite space $\Omega$, a \emph{family} $\LL$ is an
+upward closed collection of subsets containing $\Omega$ and omitting
+$\varnothing$. Its members are \emph{positive}. The other subsets are
+\emph{small}. Define
+\[
+ \mu_{\LL}(U)=\min\{m:U\text{ is covered by }m\text{ small sets}\},
+ \qquad N(\LL)=\mu_{\LL}(\Omega).
+\]
+The empty set has value zero and the minimum of the empty collection
+is $+\infty$. The function $\mu_{\LL}$ is monotone and subadditive.
+In particular, $U$ is positive exactly when $\mu_{\LL}(U)\geq2$.
+
+For a reference family $\RR$ and $1\leq b<N(\RR)$, set
+\[
+           \CC_b(\RR)=
+           \{U:\mu_{\RR}(\Omega\setminus U)\leq b\}.
+\]
+Call these requests \emph{co-large} with parameter $b$. They are
+especially useful because the intersection of $m$ of them is co-large
+with parameter $mb$ whenever $mb<N(\RR)$. We will repeatedly use
+\begin{equation}\label{eq:filter}
+  \LL\subseteq\RR,\quad N(\LL)>b+1
+             \quad\Longrightarrow\quad \CC_b(\RR)\subseteq\LL .
+\end{equation}
+Every $\RR$-small set is $\LL$-small. If $U\in\CC_b(\RR)$ were
+$\LL$-small, $U$ and a cover of its complement would contradict the
+bound on $N(\LL)$.
+
+\subsection*{Composition}
+An \emph{array} $\LL$ on $[r,t)$ gives a family $\LL_w$ on
+$\Omega_{w,t}$ for each $w\in\WW_r$. We use inclusions, bounds on
+$N$, and the operation $\CC_b$ pointwise on arrays. For successive
+intervals $[r,u)$ and $[u,t)$, define
+\begin{equation}\label{eq:compose}
+ U\in(\LL*\mathcal M)_w
+ \quad\Longleftrightarrow\quad
+ \{v\in\Omega_{w,u}:U_v\in\mathcal M_v\}\in\LL_w.
+\end{equation}
+The set on the right is the \emph{predecessor set} of $U$ for the
+second array. A request in the composition can thus be implemented
+in two steps. First require all descendants at depth $u$ to be in
+the predecessor set. Then require the section $U_v$ at each word $v$
+actually reached. Substitution shows that composition is associative
+and monotone in both arguments.
+
+\begin{lemma}\label{lem:compose}
+For arrays on successive intervals the following hold.
+\begin{enumerate}
+\item\label{comp:size} If every family in every array has covering
+number at least $K$, then so does every family in their composition.
+\item\label{comp:co} For reference arrays $\RR,\RR'$ with covering
+numbers greater than $b$,
+\[
+              \CC_b(\RR*\RR')\subseteq
+                        \CC_b(\RR)*\CC_b(\RR').
+\]
+The same inclusion holds for any finite number of factors.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+It suffices to treat two intervals. Given a cover of $\Omega_{w,t}$
+by fewer than $K$ sets, their sections cover $\Omega_{v,t}$ for each $v\in\Omega_{w,u}$. At each such $v$ some section is positive. The predecessor
+sets therefore cover $\Omega_{w,u}$ and one is positive.
+
+For the second assertion cover the complement of $U$ by at most $b$
+sets small for $\RR*\RR'$. Their predecessor sets are $\RR_w$-small.
+Outside the union of these predecessor sets, the complement of $U_v$
+is covered by at most $b$ sets small for $\RR'_v$. Thus the intermediate
+words where $U_v\in\CC_b(\RR'_v)$ form a member of $\CC_b(\RR_w)$.
+\end{proof}
+
+\section{Blocks and guides}\label{sec:blocks}
+
+We now specify which products of requests must be met above a given
+history. The ordinary family at a word is shared by all histories
+containing that word. This is what allows us to control a computation
+which sees only the word. When its address agrees with a previously
+chosen truth-table map, we may restrict the requests to co-large ones.
+This leaves enough freedom to put the entire history into a single
+label.
+
+\subsection*{Guides}
+A \emph{guide} is a truth-table map $p_i$ into $2^\N$ together with
+a cutoff $\lambda_i$. A finite ordered list of guides will be in
+effect on a tail of the levels. For $h\in\HH_n$ let $\rho_i(n)$ be
+the greatest $\ell\leq n$ such that the first $\ell$ output bits of
+$p_i$ use only the first $n$ rows. These computable lengths increase
+weakly to infinity. The expression $p_i(h)\up\ell$ is meaningful
+whenever $\ell\leq\rho_i(n)$. We start the tail late enough that
+$\rho_j(n)\geq\lambda_i$ for every $j\leq i$ in the list.
+
+At $h$ the guide $i$ is \emph{enabled} if
+\[
+        p_i(h)\up\lambda_i\ne p_j(h)\up\lambda_i
+                    \qquad\text{for all }j<i.
+\]
+This test includes all earlier guides, even disabled ones. A word
+$w\in V(h)$ is \emph{special for $i$} at $h$ if $i$ is enabled and
+the address of $w$ agrees with $p_i(h)$ through length $\rho_i(n)$.
+Other words in $V(h)$ are \emph{ordinary} at $h$.
+
+A word can be special for at most one guide, since two matches would
+contradict the enabling test of the later guide. With a fixed list,
+enabled status persists on extension and a mismatch cannot disappear.
+Consequently,
+\begin{equation}\label{eq:permanent}
+ \begin{gathered}
+ \text{descendants of an ordinary word stay ordinary,}\\
+ \text{descendants of a word special for $i$ are ordinary or special for $i$.}
+ \end{gathered}
+\end{equation}
+Both assertions hold on \emph{all} histories. On the closed class
+under construction every guide will be enabled.
+
+\subsection*{Parameters}
+Each block starting at $n$ has a grade $k$ with $0\leq k\leq G_n$.
+Deciding a finite coloring costs one grade. We allow a decision for
+each pair of histories in Section~\ref{sec:separate}. Put
+\[
+ G_n=H_n^2+1,\qquad D_n=8H_n,\qquad F_n=(|Z_n|+1)^{n+1}.
+\]
+Here $D_n$ bounds the number of tests in the coloring argument and
+$F_n$ bounds the number of prediction vectors in Section~\ref{sec:marker}.
+The parameters $b_{n,k}$ and $B_{n,k}$ control co-large requests and
+ordinary covering numbers, respectively. Set $b_{0,0}=2$,
+$b_{n+1,0}=B_{n,G_n}+2$, and put
+\begin{align}
+  b_{n,k}&=8^k b_{n,0},\qquad B_{n,0}=4b_{n,0}+4,\notag\\
+  B_{n,k}&\geq\max\big\{4b_{n,k}+4,\ F_nB_{n,k-1}+2,\
+                     2B_{n,k-1}^{\,2^{D_n}}\big\}
+                     \qquad (1\leq k\leq G_n).\label{eq:grades}
+\end{align}
+Choose these integers computably. The important feature across levels
+is that the least $b$ at a later level exceeds even the largest $B$
+at the earlier level.
+
+We can now finish the choice of alphabets. At row $n$ put $b=b_{n,G_n}$
+and $B=B_{n,G_n}$. Choose
+$R_n\geq\max\{B,H_n(b+1)\}$ and use Lemma~\ref{lem:sparse} with this
+ratio. Fix a computable map
+\begin{equation}\label{eq:pi}
+  \pi_n:Q_n\longrightarrow\HH_n,\qquad
+  |\pi_n^{-1}(h)|\geq(b+1)a_n\quad(h\in\HH_n).
+\end{equation}
+This is possible since $|Q_n|=R_na_n$. Only the earlier rows enter
+the definition of $H_n$, so the recursion is well founded.
+
+\begin{definition}\label{def:state}
+A \emph{block} $X$ of grade $k$ on $[r,t)$ for the current list of
+guides consists of the following finite data.
+\begin{enumerate}
+\item An ordinary array $\LL$ with $N(\LL_w)\geq B_{r,k}$ for every
+$w\in\WW_r$.
+\item For each guide $i$, a reference array $\RR_i$ with
+$\LL\subseteq\RR_i$.
+\item For each $h\in\HH_r$, a set $E_h$ of histories in $\HH_t$
+extending $h$ and legal at all rows in $[r,t)$.
+\end{enumerate}
+The allowed requests at $w\in V(h)$ are
+\begin{equation}\label{eq:requests}
+ \mathcal B_{h,w}=
+ \begin{cases}
+    \LL_w & \text{if $w$ is ordinary at $h$},\\
+    \CC_{b_{r,k}}(\RR_{i,w})&\text{if $w$ is special for $i$ at $h$}.
+ \end{cases}
+\end{equation}
+We require the \emph{product condition}. For every $h$ and every
+choice of $U_w\in\mathcal B_{h,w}$ for $w\in V(h)$, there is one
+$x\in E_h$ such that
+\begin{equation}\label{eq:product}
+            V(x)\cap\Omega_{w,t}\subseteq U_w
+                        \qquad\text{for every }w\in V(h).
+\end{equation}
+\end{definition}
+
+The sets $E_h$ are nonempty, by taking all requests to be full.
+Every allowed request belongs to $\LL_w$ by \eqref{eq:filter}. We
+write $E_h(X)$ when we need to indicate the block. An assignment $A$
+\emph{obeys} $X$ if $A\up t\in E_{A\up r}(X)$. Write $\good(X)$ for
+this clopen set. All the block tests are decidable on finite data.
+
+\subsection*{Fresh levels}
+The \emph{fresh} block at $n$ is the one-row block $[n,n+1)$ of
+grade $G_n$ with all legal extensions allowed. Identify the possible
+children of each word with $Q_n$. Take $\LL_w$ to consist of sets of
+size at least $a_n$ and every reference array to equal $\LL$. The
+covering numbers are at least $R_n$. For each word, use its request
+as the side of a box for both outgoing edges. The box property gives
+\eqref{eq:product}.
+
+\begin{lemma}\label{lem:fresh}
+At a fresh level one may prescribe the marker separately for each
+history $h$. At the same time one may require both labels $y$ above
+each special word at $h$ to satisfy
+\begin{equation}\label{eq:code}
+                             \pi_n(y)=h .
+\end{equation}
+The resulting block satisfies the product condition at full grade.
+\end{lemma}
+\begin{proof}
+At a special word the complement of a request is covered by at most
+$b_{n,G_n}$ sets of size less than $a_n$. Intersecting the request
+with $\pi_n^{-1}(h)$ therefore leaves at least $a_n$ labels by
+\eqref{eq:pi}. Use these smaller sides for the special words in the
+box argument. The choice of the marker is independent of the tuple.
+\end{proof}
+
+\subsection*{Composition and refinement}
+For successive blocks $X$ on $[r,u)$ and $Y$ on $[u,t)$ with the same
+guide list, define $X*Y$ by composing the ordinary arrays and each
+pair of corresponding reference arrays. Give it the grade of $X$ and
+put
+\[
+            E_h(X*Y)=\bigcup_{v\in E_h(X)} E_v(Y).
+\]
+Here $v$ ranges over intermediate histories.
+
+\begin{lemma}\label{lem:blockcomp}
+The composition is a block. Its grade may be decreased arbitrarily.
+\end{lemma}
+\begin{proof}
+Let $k$ be the grade of $X$. Lemma~\ref{lem:compose}\ref{comp:size} and the increase of thresholds
+across levels give the covering bound. For an ordinary starting word,
+use the predecessor set in \eqref{eq:compose}. Every intermediate
+descendant stays ordinary by \eqref{eq:permanent}. For a word special
+for $i$, use Lemma~\ref{lem:compose}\ref{comp:co} with the reference
+arrays for $i$ and the starting parameter $b=b_{r,k}$. It gives a
+co-large predecessor request and co-large sections with parameter $b$
+on the words it selects. Such a section is allowed if the word
+remains special for $i$, since the new parameter is at least $b$.
+If the word becomes ordinary, \eqref{eq:filter} applies.
+
+Now apply the product condition for $X$ to all the predecessor requests
+at once. At the resulting history each word has its required section
+available. The product condition for $Y$ meets them simultaneously.
+Decreasing the grade weakens the covering bound and reduces the set
+of requests at special words.
+\end{proof}
+
+A \emph{refinement} of a block is a block on the same interval, with
+the same list of guides, in which the grade may decrease, each
+ordinary family and each $E_h$ may shrink, and every reference array
+is unchanged. We also call a refinement of the composite of a finite
+run of blocks a refinement of that run. Composing refinements gives
+a refinement of the composition by monotonicity. In particular,
+successive refinements are transitive.
+
+It is essential that a reference array be retained exactly under
+refinement. Shrinking an ordinary family reduces the obligations of
+the product condition. Shrinking a reference family makes more sets
+small and can \emph{increase} the collection of co-large requests.
+When we pass to a longer interval the reference arrays change only
+by composition.
+
+\section{Deciding colors and merging refinements}\label{sec:color}
+
+The next two lemmas allow us to separate histories by computations on
+the assignment. The first makes a finite observation constant above
+each history, with the value allowed to depend on the history. The
+second lets us combine two such choices when the histories have no
+word in common.
+
+\begin{lemma}[Color decision]\label{lem:color}
+Let $X$ be a block on $[r,t)$ of grade $k>0$. Color its allowed
+extensions with at most eight colors. There is a refinement of grade
+$k-1$ on which the color is constant above each $h\in\HH_r$.
+\end{lemma}
+
+\begin{proof}
+Write $\mu_w=\mu_{\LL_w}$ for the covering functions of $X$ and put $B=B_{r,k-1}$. Keep sets $S_w\subseteq\Omega_{w,t}$ for all
+$w\in\WW_r$ and a common integer $e$. Initially each $S_w$ is the
+whole space and $e=2$. For each history in turn, test the colors until
+one succeeds. There are at most $D_r=8H_r$ tests. With $d$ tests
+still available, maintain
+\begin{equation}\label{eq:reservoir}
+                   \mu_w(S_w)\ \geq\ e B^{2^d}
+                   \qquad(w\in\WW_r).
+\end{equation}
+The initial inequality follows from \eqref{eq:grades}.
+
+For a test with $d\geq1$ put $u=eB^{2^{d-1}}$. At the history $h$
+ask whether extensions of the given color meet every product with
+\begin{itemize}
+\item $U_w\subseteq S_w$ and $\mu_w(U_w)\geq u$ at ordinary words,
+\item $U_w\in\CC_{b_{r,k-1}}(\RR_{i,w})$ at words special for $i$.
+\end{itemize}
+If the answer is yes, choose this color at $h$ and raise $e$ to $u$.
+If the answer is no, take a witnessing product. Replace the $S_w$
+for its ordinary words by the corresponding $U_w$, and record its
+requests at special words. Leave $e$ unchanged. In either case
+\eqref{eq:reservoir} holds with $d-1$ tests available. The sets $S_w$
+only shrink and $e$ only increases.
+
+If all colors failed at some $h$, request the current $S_w$ at its
+ordinary words. They are positive for the original families. At
+each special word intersect the recorded requests for this history.
+There are at most eight and $8b_{r,k-1}=b_{r,k}$, so the intersection
+is allowed at the original grade. The original product condition
+supplies an extension. Whatever its color, it meets the product
+witnessing failure of that color, a contradiction.
+
+At the end set
+\[
+              \LL'_w=\{U:\mu_w(U\cap S_w)\geq e\}.
+\]
+This is a subfamily of $\LL_w$ since $e\geq2$. Its covering number
+is at least $B$. Indeed, a cover by fewer than $B$ sets small for
+$\LL'_w$ would cover $S_w$ by fewer than $eB$ sets small for $\LL_w$,
+contrary to \eqref{eq:reservoir}. Keep the original references and
+retain at each history precisely the extensions of its chosen color.
+Intersecting the final ordinary requests with $S_w$ gives requests
+that passed the successful test there. This proves the product
+condition at grade $k-1$.
+\end{proof}
+
+If an observation uses more rows than the block supplies, we may
+first compose with as many subsequent blocks as necessary. The cost
+is still one grade at the starting level.
+
+\begin{lemma}[Merging]\label{lem:merge}
+Let $X_0,X_1$ be refinements of the same block $X$ on $[r,t)$,
+both of grade $k$. Suppose $h_0,h_1\in\HH_r$ satisfy
+$V(h_0)\cap V(h_1)=\varnothing$. There is a refinement $Y$ of $X$
+of grade $k$ with $E_{h_i}(Y)=E_{h_i}(X_i)$ for $i=0,1$.
+\end{lemma}
+\begin{proof}
+Use the ordinary families of $X_0$ on $V(h_0)$ and those of $X_1$
+elsewhere. The reference arrays are common to all three blocks.
+Use the specified extensions at $h_0,h_1$ and all the extensions of
+$X$ elsewhere. The products at $h_i$ agree exactly with those of
+$X_i$ by disjointness. At any other history every new request was
+allowed in $X$.
+\end{proof}
+
+\section{Closed classes with room}\label{sec:room}
+
+A \emph{grid} $S$ consists of a fixed finite list of guides, a
+computable increasing sequence of boundaries $r_0<r_1<\cdots$ and
+a uniformly computable block on each $[r_i,r_{i+1})$. We require the
+enabling tests to be available from $r_0$ on, and infinitely many
+of the blocks to be fresh. Freshness is a finite test, so fresh
+levels can be found computably. We may specify an infinite computable
+subset of them for subsequent use. Write $\good(S)$ for the
+effectively closed class of assignments obeying all its blocks.
+
+A \emph{demand} on $S$ is a single block refining the composition on
+a nonempty interval of consecutive blocks of $S$. For finitely many
+disjoint demands we may fill any gaps by unchanged blocks and compose.
+The result is one demand imposing all the original ones.
+
+\begin{definition}\label{def:room}
+A closed class $P$ has \emph{room} for $S$ if
+\begin{equation}\label{eq:room}
+                    P\cap\good(X)\ne\varnothing
+                    \qquad\text{for every demand $X$ on $S$}.
+\end{equation}
+A \emph{condition} $(P,S)$ consists of a grid and an effectively closed
+class $P$ of legal assignments with room for $S$ such that
+$P\subseteq\good(S)$.
+\end{definition}
+
+The inclusion in $\good(S)$ is a separate requirement. When testing
+room for a new grid we ask only for obedience on the interval of
+the demand under consideration. This distinction will be important
+when a guide is added.
+
+Initially the guide list is empty, all levels are fresh and $P$ is
+the class of legal assignments. To realize a demand, take legal rows
+up to its start, use the product condition with full requests, and
+continue with legal rows. Thus we have a condition. Throughout the
+construction we pass to smaller closed classes. A condition needs to
+describe only the current tail of the grid, since all earlier
+restrictions on assignments are retained in the class.
+
+\begin{lemma}[Passing to a new grid]\label{lem:obey}
+Suppose $P$ is an effectively closed class of legal assignments with
+room for a grid $S$. Then $(P\cap\good(S),S)$ is a condition.
+Moreover, if $S'$ is any grid obtained from a tail of $S$ by
+refining successive finite runs with the same guide list, then
+$(P\cap\good(S'),S')$ is a condition.
+\end{lemma}
+\begin{proof}
+For a demand $X$ on $S$, pad it with the unchanged blocks from the
+first boundary up to its start and from its end to an arbitrarily
+late boundary. Room gives a member of $P$ obeying the padded demand.
+Compactness gives a member obeying $X$ and every block of $S$.
+For the second assertion every demand on $S'$ is a demand on $S$
+by transitivity. Apply the first assertion to $S'$.
+\end{proof}
+
+In particular, we may impose a finite demand and then work on the
+tail beyond it. We may also impose a computable sequence of disjoint
+demands, provided infinitely many fresh levels are left. In the
+latter use we will always choose the next interval beyond one more
+unused fresh level. Taking the demands together with the intervening
+unchanged blocks gives the required computable grid.
+
+\begin{lemma}[Closed decisions]\label{lem:closed}
+Given a condition $(P,S)$ and an effectively closed property $C$,
+we may pass to a condition whose class is contained in $P\cap C$
+or in $P\setminus C$, with the same guide list.
+\end{lemma}
+\begin{proof}
+If $P\cap C$ has room, take it. Otherwise some demand has no
+realization in $P\cap C$. Imposing this demand by
+Lemma~\ref{lem:obey} gives the second alternative.
+\end{proof}
+
+For example, equality of two truth-table outputs is effectively
+closed. If we decide against equality, compactness gives a single
+finite length at which the outputs differ on the entire new class.
+
+\subsection*{Bounding computations}
+Fix a standard enumeration $(\Phi_e)$ of the partial numerical oracle
+programs. We use convergent finite computations with their times and
+uses. We may require a computation witnessed at stage $s$ to have run
+for at most $s$ steps and to have used only the first $s$ oracle
+coordinates. Every convergent computation is witnessed at some such
+stage, and the witness persists at later stages.
+
+\begin{lemma}[Bounding]\label{lem:bound}
+For each program $\Psi$ we may shrink the class, keeping the same
+guide list, to obtain a condition on whose class either $\Psi$ diverges at a fixed input, or there is a computable
+function $g$ such that $\Psi^X(m)$ converges by stage $g(m)$ for
+every member $X$ and every $m$.
+\end{lemma}
+\begin{proof}
+Let $(P,S)$ be the current condition. If for some $m$ the closed class
+$P\cap\{X:\Psi^X(m)\uparrow\}$ has room for some tail of $S$, take
+that class and tail.
+
+Otherwise, for every $m$ and every starting boundary there is a
+demand $U$ on the corresponding tail such that $\Psi^X(m)$ converges
+on $P\cap\good(U)$. By compactness there is a uniform stage bound
+there. Search for $U$ and a bound together. Admissibility of a given
+demand is decidable, and failure of convergence by a given stage is
+clopen. Thus emptiness of the class of exceptions is c.e., uniformly
+in the candidate data.
+
+Make these searches successively for $m=0,1,\ldots$, starting each
+after all earlier demands and skipping a fresh level each time.
+Each search uses the original $P$ and $S$, so the demands and bounds
+are computable in this case. Apply Lemma~\ref{lem:obey} to impose all
+of them. The bounds also give computable bounds on output values by
+taking maxima over the finitely many possible bounded simulations.
+\end{proof}
+
+\section{Adding a guide}\label{sec:activate}
+
+The next proposition supplies recovery. The closed class $P$ may
+already encode infinitely many restrictions. Even if a coding rule
+passes every local block test, we must still prove that imposing it
+leaves room.
+
+\begin{proposition}[Activation]\label{prop:activate}
+Let $(P,S)$ be a condition and let $p$ be a truth-table map into
+$2^\N$. Suppose that for some $\ell$ the prefix $p(X)\up\ell$ differs
+from $p_i(X)\up\ell$ for every old guide $i$ and every $X\in P$.
+There is a condition $(P',S')$ with $P'\subseteq P$ whose list appends
+$p$ with cutoff $\ell$. There is an infinite computable set $I$ such
+that for every $X\in P'$,
+\begin{equation}\label{eq:read}
+       \pi_n\big(\Fol(X,p(X))(n)\big)=X\up n
+                                 \qquad(n\in I).
+\end{equation}
+In particular $\Fol(X,p(X))$ computes $X$ throughout $P'$.
+\end{proposition}
+
+We first prove the finite counting lemma used to combine possible
+obstructions. Partition $[r,t)$ into successive pieces, with an
+ordinary array on each. Designate $M$ pieces as \emph{trials}. Let
+$M\geq K\geq2$, and suppose the covering numbers are greater than $K$
+on all pieces and greater than $K+1$ on trials. Denote the ordinary
+array of trial $j$ by $\LL^{(j)}$. For $1\leq j\leq M$ let $\DD^j$
+be the composition using the ordinary arrays everywhere except on
+trial $j$, where we use $\CC_K(\LL^{(j)})$. By \eqref{eq:filter},
+$\DD^j$ is contained in the all-ordinary composition.
+
+\begin{lemma}[Disjoint trials]\label{lem:trials}
+For $w\in\WW_r$ let
+\begin{equation}\label{eq:few}
+        \AArr_w=\big\{U\subseteq\Omega_{w,t}:
+                     |\{j:U\notin\DD^j_w\}|<K\big\}.
+\end{equation}
+Then $\AArr$ is contained in the all-ordinary composition and
+$N(\AArr_w)>K$. If $M\geq2^rK$, any choice of requests
+$U_w\in\AArr_w$ at no more than $2^r$ starting words has a common $j$ for
+which $U_w\in\DD^j_w$ at all those words.
+\end{lemma}
+\begin{proof}
+The family is upward closed, contains the full set and omits the
+empty set. A member belongs to at least one $\DD^j_w$, which proves
+the inclusion. The last assertion follows because the union of the
+exceptional sets of indices has size at most $2^r(K-1)<M$.
+
+Suppose $s\leq K$ sets $U_1,\ldots,U_s$ outside $\AArr_w$ cover
+$\Omega_{w,t}$. Each fails at least $K$ tests. Choose successively
+\emph{distinct} $j_1,\ldots,j_s$ such that
+$U_i\notin\DD^{j_i}_w$.
+
+Work backwards through the pieces, replacing each $U_i$ at every step
+by its predecessor set for the corresponding factor of $\DD^{j_i}$.
+We claim that the sets still cover at each step. Fix any word extending $w$ at the start of the piece. The current sections cover its endpoint space.
+If all tests on this piece are ordinary, some section is positive by
+the covering bound. Otherwise exactly one test is exceptional, because
+the indices $j_i$ are distinct. If none of the other sections is
+positive, the complement of the exceptional section is covered by at
+most $K-1$ ordinary-small sets. The exceptional section therefore
+passes its co-large test. This proves the claim.
+
+After the last backward step the sets cover the single word $w$.
+By the definition of composition, $U_i\in\DD^{j_i}_w$ for some $i$,
+a contradiction.
+\end{proof}
+
+The two parts of the lemma use the trial indices in different ways.
+Distinct indices protect the covering number. A single common index
+allows one continuation to meet all requests at a history.
+
+\begin{proof}[Proof of Proposition~\ref{prop:activate}]
+Pass to a tail where all the enabling tests for the enlarged list are
+available. Split the fresh levels there computably into two infinite
+sets $I_0,I_1$, for example by alternating them.
+
+\step{The enlarged grid}
+On every block adjoin $p$, giving it as reference the current ordinary
+array of that block. Keep the grade, ordinary array and old references.
+On levels in $I_0$ impose \eqref{eq:code} above every word special for
+$p$. Make no other restriction on the extensions. This gives a grid
+$S^+$ on the same boundaries. Indeed, words newly special were ordinary
+for the old list, and their new requests are allowed by
+\eqref{eq:filter}. On the coding levels use Lemma~\ref{lem:fresh}.
+The levels in $I_1$ remain fresh.
+
+It suffices to show that $P$ has room for some tail of $S^+$. By
+Lemma~\ref{lem:obey} we can then impose obedience to that entire tail.
+The guide $p$ is enabled on $P$, so \eqref{eq:read} holds on the
+corresponding tail of $I_0$. To compute row $m$ from the path, use
+the first such $n>m$ and read row $m$ of the decoded history.
+
+\step{Failed trials}
+If no tail works, arbitrarily far out there is a demand $Y$ on $S^+$
+such that $P\cap\good(Y)=\varnothing$. Call this a failed trial.
+On its interval let $X$ be the old composite, with ordinary array
+$\LL$ and old references $\RR_i$. Then
+\begin{enumerate}
+\item $E_h(Y)\subseteq E_h(X)$ for every starting history $h$,
+\item the ordinary array $\widetilde{\LL}$ of $Y$ is contained in
+$\LL$, and its references for old guides are exactly $\RR_i$,
+\item the reference of $Y$ for the new guide is exactly $\LL$.
+\end{enumerate}
+These facts follow by composing the enlarged blocks and using the
+definition of refinement. The equality in the third assertion is the
+reason for keeping reference arrays fixed.
+
+Choose an old fresh level $r$ on this tail and put
+\[
+             k=G_r,\qquad b=b_{r,k},\qquad
+             K=B_{r,k}-1,\qquad M=2^rK .
+\]
+Choose $M$ disjoint failed trials starting strictly after $r$, each
+beyond the preceding one. Let $t$ end the last trial. Partition
+$[r,t)$ into the trial intervals and the nonempty gaps, using the
+old composite on each piece. These ordinary arrays meet the hypotheses
+of Lemma~\ref{lem:trials}. In fact, at a trial starting at $u>r$,
+even $b_{u,0}>K+1$. In particular, on trial $j$,
+\begin{equation}\label{eq:switch}
+     \CC_K(\LL^{(j)})\subseteq\widetilde{\LL}^{(j)} ,
+\end{equation}
+by \eqref{eq:filter} applied to the ordinary array of the failed
+demand and that of the old composite.
+
+\step{A demand on the old grid}
+Use grade $k$, the old composed references and the ordinary array
+$\AArr$ of \eqref{eq:few}. At each $h\in\HH_r$, take the union over
+$j$ of the extensions obtained by using the failed demand on trial
+$j$ and the old composites on all other pieces. They are all old
+extensions. Lemma~\ref{lem:trials} gives the ordinary inclusion and
+the covering bound $K+1=B_{r,k}$. It remains to verify the product
+condition for the old list.
+
+Fix $h$ and a product of requests. Choose a common $j$ for the at
+most $2^r$ ordinary starting words by Lemma~\ref{lem:trials}. We
+show how to realize the product using the $j$th alternative of the
+union. For each word keep track of the status of its ancestor at
+depth $r$.
+
+\begin{itemize}
+\item For an initially ordinary word, propagate the request backwards
+using the factors of $\DD^j$. On all pieces except trial $j$, these
+are ordinary requests, valid by \eqref{eq:permanent} for the old list.
+On trial $j$ the requests are in $\CC_K(\LL^{(j)})$. They are valid
+at words still ordinary by \eqref{eq:switch}. They are also valid
+at words special for $p$, because the new reference is
+$\LL^{(j)}$ and the parameter there is at least $K$.
+\item For a word initially special for $i$, use the co-large arrays
+of the old references for $i$ throughout, with parameter $b$.
+Lemma~\ref{lem:compose}\ref{comp:co} permits this propagation.
+A descendant cannot be special for $p$ even on the selected trial.
+Its address agrees with $p_i$ through length $\ell$ by the choice
+of the tail, and whenever $p$ is enabled it differs from $p_i$
+within that length. Hence the descendant is special for $i$ or
+ordinary. The requests are valid in the former case by the unchanged
+references and in the latter by \eqref{eq:filter}.
+\end{itemize}
+
+These verifications apply to every intermediate history, including
+ones outside $P$. Proceeding forwards through the pieces, apply the
+product condition on each piece to the predecessor requests just
+calculated. Each application leaves valid sections at every word
+actually reached. The resulting extension meets the original product
+and belongs to the specified union.
+
+We have constructed a demand on $S$. Room gives a member of $P$
+obeying it. This member obeys one of the failed trials, contrary to
+their choice.
+\end{proof}
+
+\section{Separating equal-output fibers}\label{sec:separate}
+
+Fix a truth-table map $\Gamma$ into $2^\N$. For minimality it will
+suffice to separate histories whose sets of words are disjoint.
+The following argument gives a computable constant output if even
+one such separation is impossible.
+
+\subsection*{A single pair}
+Fix a condition $(P,S)$ and a demand $X$ on $[r,s)$ of grade $k+1$.
+Fix $h_0,h_1\in\HH_r$ with $V(h_0)\cap V(h_1)=\varnothing$.
+A \emph{candidate} is obtained by extending $X$ to a later boundary
+$t>s$ with unchanged blocks of $S$ and refining the composition to a
+single block $Y$ of grade $k$. Set
+\[
+              P_i(Y)=P\cap[h_i]\cap\good(Y)\qquad (i=0,1),
+\]
+where $[h]$ is the cylinder of assignments extending $h$. We seek a
+candidate with
+\begin{equation}\label{eq:separate}
+            \Gamma[P_0(Y)]\cap\Gamma[P_1(Y)]=\varnothing .
+\end{equation}
+This includes the case of an empty side. Dovetail over all candidates $Y$
+the semidecision procedures for emptiness of the effectively closed
+class of pairs in $P_0(Y)\times P_1(Y)$ with equal outputs.
+
+\begin{lemma}\label{lem:stall}
+If no candidate satisfies \eqref{eq:separate}, there is a computable
+real $W$ such that $P\cap\Gamma^{-1}\{W\}$ has room for the tail of
+$S$ starting at $s$.
+\end{lemma}
+\begin{proof}
+For any two candidates $Y,Z$ we have
+\begin{equation}\label{eq:cross}
+             \Gamma[P_0(Y)]\cap\Gamma[P_1(Z)]\ne\varnothing .
+\end{equation}
+Indeed, append unchanged blocks to reach a common boundary and use
+Lemma~\ref{lem:merge}. The resulting candidate must admit an
+equal-output pair, which gives \eqref{eq:cross}.
+
+Call a clopen test $C\subseteq 2^\N$ \emph{decided positively} if
+$\Gamma[P_1(Z)]\subseteq C$ for some candidate $Z$. Then for
+\emph{every} candidate $Y$ some member of $P_0(Y)$ has output in $C$,
+by \eqref{eq:cross}.
+
+For each $m$, find a candidate on which the $m$th output bit is
+constant on all allowed extensions of $h_1$. To do so extend beyond
+the use of the bit and apply Lemma~\ref{lem:color}. This finite
+search computes a bit $W(m)$. The test for equality to that bit at
+coordinate $m$ is decided positively.
+
+The positively decided tests are closed under intersections. For two
+such tests $C,D$, color extensions by the pair of truth values of
+$C,D$ on their outputs, going beyond both uses first.
+Lemma~\ref{lem:color} gives a single candidate making this pair
+constant above each history. On side zero, each test holds somewhere
+by \eqref{eq:cross}, so the constant vector there is $(1,1)$. The
+equal-output pair for this candidate transfers this vector to side
+one. Thus $C\cap D$ is decided positively. In particular each
+cylinder $[W\up m]$ is decided positively. The argument for
+intersections always starts again with $X$, so it uses just one grade
+regardless of $m$.
+
+Let $U$ be any demand on the tail from $s$. Compose $X$ with the gap
+up to $U$ and with $U$ itself, omitting an empty gap, then lower the
+grade to $k$. This is a candidate $Y$ imposing $U$. For every $m$
+some member of $P_0(Y)$ agrees in output with $W$ through length $m$.
+Compactness gives one member with output $W$, proving room.
+\end{proof}
+
+\begin{proposition}[Separation]\label{prop:separation}
+From any condition $(P,S)$ one can pass to a condition with the
+same guide list and class $P'\subseteq P$ on which either $\Gamma$ is constant with computable value, or there
+are computable $m,u$ with $m(i)\geq i$ such that, for all $X,X'\in P'$
+and all $i$,
+\begin{equation}\label{eq:resolve}
+ \Gamma(X)\up u(i)=\Gamma(X')\up u(i)
+ \ \Longrightarrow\
+ V(X\up m(i))\cap V(X'\up m(i))\ne\varnothing .
+\end{equation}
+In the latter case two members with equal output share a path.
+\end{proposition}
+
+\begin{proof}
+Suppose no condition with this guide list and class contained in
+$P$ gives a computable constant output.
+At a fresh level $r$ start with its fresh block as $X$. Process in
+turn all ordered pairs of histories at depth $r$ with disjoint word
+sets. For each pair replace $X$ by a candidate satisfying
+\eqref{eq:separate}, using the original $P$ and $S$ throughout. Such
+a candidate exists by Lemma~\ref{lem:stall}, since otherwise the
+constant fiber there would give a condition. The new block enforces
+all the earlier restrictions. At most $H_r^2$ grades are spent, and
+we started with $H_r^2+1$.
+
+For the final demand on this interval, equality of outputs implies
+intersection at depth $r$. A finite prefix of the outputs already
+suffices. Indeed, the closed classes of pairs in $P^2$ obeying the demand
+with disjoint word sets at $r$ and agreeing in output up to length
+$v$ decrease to the empty class as $v$ increases. A successful $v$
+can be found by effective compactness.
+
+Repeat this procedure on disjoint intervals, reserving a fresh level
+between successive intervals. At repetition $i$ let $m(i)$ be the
+starting level, chosen at least $i$, and $u(i)$ the prefix length
+found above. Under our supposition all searches terminate, and their
+outputs are computable. Lemma~\ref{lem:obey} imposes all demands
+together. For two members with the same output the intersection of
+their trees is finitely branching and has arbitrarily long words by
+\eqref{eq:resolve}. It therefore has a path.
+\end{proof}
+
+\begin{corollary}\label{cor:path}
+Suppose a legal hyperimmune-free assignment $A$ satisfies property~\ref{req:fiber}. Every noncomputable $W<_T A$ computes a path of
+$T_A$.
+\end{corollary}
+\begin{proof}
+Write $W=\Gamma(A)$, and take the class $P$ given by \ref{req:fiber}.
+The fiber $P\cap\Gamma^{-1}\{W\}$ is effectively closed relative to
+$W$ and contains $A$. If it were a singleton then $A\T W$.
+Lemma~\ref{lem:common} now gives a common path computable from $W$.
+\end{proof}
+
+\section{Diagonalization on ordinary paths}\label{sec:marker}
+
+We now use the marker $z_n$ to prevent unwanted computations of the
+assignment. The idea of coloring leaves by the values of computations
+occurs in Lewis's proof of cupping for PA degrees
+\cite[\S3]{LewisHIF}. Here we need to preserve paths computing the
+assignment along the guides. We therefore restrict the colors only
+above ordinary words.
+
+Let $\varphi_e=\Phi_e^\varnothing$ and let $z(X)$ be the function
+$n\mapsto z_n(X)$. For a given list of guides, whether $Y\up n$ is
+ordinary is evaluated at $X\up n$.
+
+\begin{lemma}[Marker]\label{lem:marker}
+Let $n$ be any fresh level in a condition $(P,S)$. There is a
+condition with the same guide list and class $P'\subseteq P$ such
+that for all $X\in P'$ and $e\leq n$,
+\begin{enumerate}
+\item if $\varphi_e(n)\downarrow$, then $\varphi_e(n)\ne z_n(X)$,
+\item if $Y\in[T_X]$, $Y\up n$ is ordinary and
+$\Phi_e^Y(n)\downarrow$, then $\Phi_e^Y(n)\ne z_n(X)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $P'$ be the subclass defined by the two assertions. A violation
+has a finite witness. In the second assertion a finite path word
+suffices since every word present in the labeled tree extends to an
+infinite path. Thus $P'$ is effectively closed. We prove that it has
+room for the unchanged tail of $S$ starting at $n+1$.
+
+Fix any demand on that tail and, for now, a stage bound $s$ on the
+computations in the two assertions. Compose from $n$ to a boundary
+$t$ beyond the demand and the uses of the bounded computations,
+incorporating the demand and filling gaps with unchanged blocks.
+Take $t\geq s$ in the label presentation. The first block is fresh,
+so the composite has grade $G_n$. Write $\LL$ for its ordinary
+array, $\mu_w=\mu_{\LL_w}$ and $B=B_{n,G_n-1}$.
+
+For each $w\in\WW_n$ color $\Omega_{w,t}$ by the vector of stage-$s$
+answers of the programs $\Phi_e$ for $e\leq n$ on input $n$, using
+the endpoint word as oracle. Record a blank for no answer or a
+value outside $Z_n$. There are at most $F_n$ colors. By subadditivity
+and $B_{n,G_n}>F_nB$, some cell $C_w$ satisfies
+$\mu_w(C_w)\geq B$. Choose one such cell for each $w$ and set
+\[
+                   \LL'_w=\{U:U\cap C_w\in\LL_w\}.
+\]
+This subfamily has covering number at least $B$, since any cover by
+sets small for $\LL'_w$ induces a cover of $C_w$ by sets small for
+$\LL_w$.
+
+For $h\in\HH_n$ choose $z(h)\in Z_n$ avoiding the stage-$s$ answers
+of the $\varphi_e(n)$ for $e\leq n$ and every nonblank entry of the
+chosen vectors at $w\in V(h)$. At most $(n+1)(2^n+1)$ values are
+excluded, one fewer than $|Z_n|$. Keep just those extensions above
+$h$ with marker $z(h)$ at row $n$ and with all the descendants of
+each word ordinary at $h$ in its cell $C_w$. There is no cell
+restriction at special words.
+
+Together with $\LL'$ and the original composed references these
+extensions form a refinement of grade $G_n-1$. To see this, intersect
+each ordinary request with its cell. These are valid ordinary requests
+for the composite. The special requests are also valid at the old
+grade. In the proof of Lemma~\ref{lem:blockcomp}, the first step
+may prescribe $z(h)$ by Lemma~\ref{lem:fresh}. All later blocks
+satisfy the product condition at \emph{every} intermediate history,
+including the one with this marker. This proves the required product
+condition.
+
+Room for $S$ now gives a member of $P$ obeying the fixed tail demand
+and both assertions through stage $s$. As $s$ increases, the classes
+defined by these bounded assertions and the fixed demand are nested
+and closed. The cells, markers and witnessing refinements need not be
+the same for different $s$. Compactness gives a member of $P'$
+realizing the demand.
+\end{proof}
+
+\section{The construction}\label{sec:assembly}
+
+Choose a sequence $(q_j)_{j\in\N}$ of all truth-table maps from
+assignments to binary reals. We use each map both as an output and
+as a possible address. This listing need not be computable. Each of
+its entries is an ordinary computable table procedure.
+
+A stage consists of a condition, a length separating the guides in
+pairs throughout its class, and, for each guide, a computable sequence
+of coding levels as in \eqref{eq:read}. Start with the initial
+condition of Section~\ref{sec:room} and length zero. Let $P_j$ and
+$L_j$ denote the incoming class and ordered guide list at stage $j$.
+The list $L_j$ has at most $j$ members. Its entries keep their
+indices when we extend it.
+
+\subsection*{Stage \texorpdfstring{$j$}{j}}
+Carry out the following operations, retaining all restrictions made
+on the class.
+\begin{enumerate}
+\item Apply Lemma~\ref{lem:bound} to $\Phi_j$. Apply
+Proposition~\ref{prop:separation} to $\Gamma=q_j$.
+\item Use Lemma~\ref{lem:closed} to compare $q_j$ successively with
+the guides in $L_j$. If $q_j$ agrees with one of them on the resulting
+class, take $L_{j+1}=L_j$. Otherwise plan to append $q_j$. Choose
+$\ell_j\geq j$, at least the incoming separating length, so that all
+maps of the proposed $L_{j+1}$ differ in pairs through length
+$\ell_j$ on the current class. This is possible by compactness.
+\item Choose a fresh level $n_j\geq\max\{j,\ell_j\}$ so late that
+$\rho_i(n_j)\geq\ell_j$ for each $i$ in $L_j$. Apply
+Lemma~\ref{lem:marker} at $n_j$ using \emph{only $L_j$}.
+\item If $q_j$ is new, apply Proposition~\ref{prop:activate} to
+append it with cutoff $\ell_j$. The separation chosen in the second
+step still holds. Take the resulting class to be $P_{j+1}$ and its
+separating length to be $\ell_j$.
+\end{enumerate}
+Every earlier decoding identity continues to hold on the smaller
+class, even if its coding levels have since been incorporated into
+larger blocks. At the end of the stage $q_j$ agrees with a guide in
+$L_{j+1}$ throughout $P_{j+1}$.
+
+Choose $A\in\bigcap_j P_j$ by compactness. It is legal and
+hyperimmune-free by the bounding steps. In fact every total numerical
+function computable from $A$ is given on $A$ by a truth table, using
+the computable stage bounds. Since $z(A)\T A$ and
+$z_{n_j}(A)\ne\varphi_j(n_j)$ whenever the latter is defined,
+$A$ is noncomputable. The coding identities for the guides give
+\ref{req:recover}, and Proposition~\ref{prop:separation} gives
+\ref{req:fiber}.
+
+\begin{lemma}\label{lem:fixed}
+If $Y\in[T_A]$ and $\Phi_e^Y=z(A)$, the address of $Y$ is
+$p_i(A)$ for a single guide $i$ already in $L_e$.
+\end{lemma}
+\begin{proof}
+Let $D=\Rt(A,Y)$. For every $j\geq e$, the computation gives the
+correct marker at $n_j$. By Lemma~\ref{lem:marker}, $Y\up n_j$
+was special for some $i_j$ in $L_j$ when we chose that marker.
+Consequently
+\begin{equation}\label{eq:track}
+                     D\up\ell_j=p_{i_j}(A)\up\ell_j.
+\end{equation}
+At the next stage $i_{j+1}$ belongs to $L_{j+1}$. Since
+$\ell_{j+1}\geq\ell_j$, the two guides $i_j,i_{j+1}$ agree at $A$
+through length $\ell_j$. But this length already separates every
+pair in $L_{j+1}$, including the guide possibly added at stage $j$.
+Thus $i_{j+1}=i_j$. As $\ell_j\geq j$, \eqref{eq:track} gives
+$D=p_{i_e}(A)$.
+\end{proof}
+
+This is where the order of the last three operations matters. The
+next guide participates in the separation before it gains an
+exception to the marker requirement.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+If $Y\in[T_A]$ and $A\T Y$, some $\Phi_e^Y$ computes $z(A)$, and
+Lemma~\ref{lem:fixed} gives $Y=\Fol(A,p_i(A))\T A$. This proves
+\ref{req:exclude}.
+
+Suppose $W<_T A$ is noncomputable. By Corollary~\ref{cor:path},
+there is a $Y\in[T_A]$ with $Y\T W$. The address $\Rt(A,Y)$ is
+computable from $A$ and hence truth-table computable from $A$.
+By \ref{req:recover}, $A\T Y\T W$, a contradiction. Thus
+$\ad=\deg_T(A)$ is minimal.
+
+For any $B>_T A$, use $B$ itself as the address of $Y=\Fol(A,B)$.
+Then $Y\T B$ and $A\oplus Y\equiv_T B$. In particular $Y\nT A$.
+By \ref{req:exclude}, $A\nT Y$, so $Y<_T B$. Its degree witnesses
+cupping to $\deg_T(B)$, as required.
+\end{proof}
+
+\section{Consequences and control of the second jump}\label{sec:further}
+
+We first record consequences for the witness just constructed. They
+will hold for every witness obtained with the jump control below.
+
+\subsection*{Paths and antichains}
+For every $Y\in[T_A]$,
+\begin{equation}\label{eq:tt}
+        Y\T A\quad\Longleftrightarrow\quad
+        Y\equiv_{\mathrm{tt}}A\quad\Longleftrightarrow\quad A\T Y .
+\end{equation}
+Indeed, if $Y\T A$ then its address is truth-table computable from
+$A$, so $A\T Y$ by recovery. Exclusion gives the converse. Either
+way both oracles are hyperimmune-free and the reductions can be made
+truth-table. Computable addresses give paths of this degree in every
+nonempty relatively open subset of $[T_A]$. By Lemma~\ref{lem:pair},
+a path incomparable with $A$ cannot compute any other path in $[T_A]$.
+
+\begin{corollary}\label{cor:antichain}
+For each $\bd>\ad$ there is an infinite antichain strictly below
+$\bd$ containing $\ad$, any two distinct members of which have
+join $\bd$.
+\end{corollary}
+\begin{proof}
+Let $B$ have degree $\bd$. For $i\in\N$ use the address $0^i1$
+followed by $B$ to obtain a path $Y_i$. As in the proof of
+Theorem~\ref{thm:main}, each $Y_i$ is strictly below $B$ and joins
+$A$ to $B$. For $i\ne j$ the paths $Y_i,Y_j$ are distinct and
+together compute $A$, hence also $B$. All these degrees are strictly
+below the common pairwise join, so they are pairwise incomparable.
+\end{proof}
+
+\subsection*{Avoiding partial computable functions}
+The next argument explains directly why the example is compatible
+with Lewis's theorem on hyperimmune-free degrees.
+
+\begin{proposition}\label{prop:avoid}
+There is a total $f\T A$ agreeing with each partial computable
+function on only finitely many inputs. In particular $\ad$ is
+fixed-point-free.
+\end{proposition}
+\begin{proof}
+Let $f(n)$ code the listed tuple at row $n$ together with its tag
+$A\up n$. It does not include the marker at row $n$. Suppose a
+partial computable function $\psi$ correctly guesses $f(n)$ for
+infinitely many $n$. List all binary reals computable from $A$ as
+$D_0,D_1,\ldots$, without requiring an effective listing.
+
+For each $n\geq1$ forbid at most two addresses of length $n+1$.
+Forbid $D_{n-1}\up(n+1)$. Also, if $\psi(n)$ codes a different
+listed tuple with its correct tag, forbid any address whose actual
+label at row $n$ lies in that tuple. By Lemma~\ref{lem:sparse}\ref{inc:pair}
+and distinctness within a row, this adds at most one address. At
+length one both strings survive. At each successive length at least
+four immediate extensions of surviving strings lose at most two
+members. By compactness there is a $D$ avoiding all the forbidden
+prefixes, and $D\nT A$.
+
+Put $Y=\Fol(A,D)$. To compute row $m$ of $A$ from $Y$, dovetail
+$\psi(n)$ for $n>m$ until we see a listed tuple with its correct tag
+that contains $Y(n)$. The infinitely many correct guesses ensure
+success. Our choice of $D$ excludes a wrong tuple, so its tag gives
+the required row. Thus $A\T Y$. By exclusion $Y\T A$, whence
+$D=\Rt(A,Y)\T A$, a contradiction.
+
+Apply the result to $\psi(n)=\varphi_n(n)$. Changing finitely many
+values of $f$ yields a diagonally nonrecursive function $g\T A$,
+that is, $g(n)\ne\varphi_n(n)$ whenever the latter is defined.
+Mapping $n$ to an index for the constant function with value $g(n)$
+gives a fixed-point-free function computable from $A$.
+\end{proof}
+
+\subsection*{Perfect trees}
+A perfect tree is \emph{pointed} if every path computes the tree.
+A degree is a \emph{tree basis} if every perfect tree it computes has
+a pointed perfect subtree computable in that degree. A degree is
+\emph{perfectly cone avoiding} if it computes a perfect tree with no
+path computing a representative of the degree
+\cite[Definitions~6.1 and~9.5]{LP}.
+
+\begin{corollary}\label{cor:trees}
+The degree $\ad$ is neither a tree basis nor perfectly cone avoiding.
+Every perfect tree computable in $\ad$ has a path of degree $\ad$,
+but $T_A$ has no perfect subtree all of whose paths compute $A$.
+\end{corollary}
+
+\begin{proof}
+By \eqref{eq:tt} only countably many paths of $T_A$ compute $A$.
+Every perfect subtree has uncountably many paths. If a pointed perfect
+subtree $S$ of $T_A$ were computable in $A$, take a path $Y$ computable
+in $S$ by successively extending nodes. Then $Y\T A$, so
+$A\T Y\T S$. Pointedness would make every path of $S$ compute $A$,
+which is impossible.
+
+The assertion about arbitrary perfect trees computable from $A$ follows
+from Lewis's theorem \cite{LewisTree} and minimality. For a computable
+perfect tree code $A$ by successive choices between incompatible
+extensions. For a noncomputable one Lewis's theorem supplies a
+noncomputable path computable from the tree. Its degree must be $\ad$.
+This also rules out perfect cone avoidance.
+\end{proof}
+
+Thus the question following Question~1.4 in Lewis \cite{LewisTree}
+has a negative answer, even if the perfect subtree is allowed to be
+arbitrary. The corollary and Theorem~\ref{thm:main} also answer
+Questions~12.2 and~12.3 of Lewis-Pye \cite{LP} negatively. The
+cupping property can hold for a degree which is not perfectly cone
+avoiding.
+
+\subsection*{A direct branch argument}
+For completeness we give the argument for the branch assertion used
+in the formalization. It adapts the partial coloring of Lewis
+\cite[Lemma~2.5]{LewisTree} to Proposition~\ref{prop:avoid}. This also
+handles the convention of \cite{LewisTree} that a perfect set of
+nodes $T$ can omit intermediate prefixes. We require $T$ to be
+nonempty and each of its nodes to have two incompatible extensions
+in $T$. The branch we construct has arbitrarily long prefixes in $T$.
+
+Fix such a $T\T A$. Suppose every branch of $T$ computable from $A$
+is computable. Let $K$ be a computable upper bound for the function
+$f$ of Proposition~\ref{prop:avoid}. There is a strictly increasing
+computable $g$ such that every node in $T$ of length at most $g(k)$
+has two incompatible extensions in $T$ of length at most $g(k+1)$.
+Indeed, given a length bound, $A$ can search for such extensions for
+each of the finitely many relevant nodes and take the maximum length.
+Bound this function by a computable one and iterate, increasing the
+argument at each step.
+
+Put $t_k=g(2k)$ and $s_k=g(2k+1)$. From a node with length in
+$[t_k,s_k]$ we can reach a node with length in $[t_{k+1},s_{k+1}]$
+while avoiding one prescribed prefix of length $t_{k+1}$. First use
+the split by length $t_{k+1}$ and take an extension incompatible
+with the prefix. If still too short, repeatedly extend until the
+length first reaches or exceeds $t_{k+1}$, using the bound
+$s_{k+1}$ for these extensions.
+
+Define a partial oracle procedure $\Theta^Y(n)$ as follows. For this
+input let $b_i=n+i(K(n)+2)$. Search pairs $(i,s)$ in a fixed computable
+order of type $\omega$ until $\varphi_i$ has converged by stage $s$
+on all arguments below $t_{b_{i+1}}$ and agrees with $Y$ through
+length $t_{b_i}$. Return the largest $a\leq K(n)$ for which agreement
+holds through length $t_{b_i+a}$. This procedure is total on every
+computable $Y$.
+
+We claim that above any node of $T$ and for arbitrarily large $n$
+there is a finite extension in $T$ forcing $\Theta^Y(n)=f(n)$.
+Choose above the node an $A$-computable branch $Z$ meeting every
+sufficiently late length interval $[t_k,s_k]$, by the extension
+argument just given. By hypothesis $Z$ is computable. Let $i$ be its
+least index. For sufficiently large $n$ every smaller index either
+fails to converge somewhere below $t_n$ or disagrees with $Z$ below
+$t_n$. Fix such an $n$ and a stage $s$ witnessing the required
+convergences for $i$.
+
+Follow $Z$ to a node in the interval with index $b_i+f(n)$, then
+split away so as to disagree by length $t_{b_i+f(n)+1}$. This forces
+the correct color for index $i$. No smaller index can qualify.
+For the finitely many indices $j>i$ occurring in pairs earlier than
+$(i,s)$, avoid their length-$t_{b_j}$ prefixes whenever defined.
+There is at most one such prefix per index. The transitions into
+the intervals indexed by $b_j$ are distinct and are still ahead,
+since $b_i+f(n)+1<b_{i+1}$. Continue far enough to decide every
+earlier test. The first successful pair must now have index $i$,
+which proves the claim.
+
+Using $A$, we can search for such a finite extension and input beyond
+any given bound by testing finite computations. Iteration produces
+an $A$-computable branch $Y$ with $\Theta^Y(n)=f(n)$ infinitely
+often. Then $Y$ is computable by hypothesis, contradicting
+Proposition~\ref{prop:avoid}. Thus there is a noncomputable branch
+below or equivalent to $A$, and minimality gives the asserted degree.
+
+\subsection*{Prescribing the second jump}
+The case distinctions in the construction need not be effective.
+For jump control we search for a description of a successful stage
+together with witnesses for its properties. In particular we will
+never need to decide whether \emph{some} subcondition with computable
+constant output exists.
+
+\begin{proof}[Proof of Theorem~\ref{thm:jump}]
+Choose $D\in2^\N$ of degree $\dd\geq\zero''$. The set of indices for
+total procedures returning well-formed binary truth tables is
+$\Pi^0_2$, so we may take $(q_j)$ to be $\varnothing''$-computable
+as a sequence of indices. Every individual table procedure is still
+computable without an oracle.
+
+\step{Names for stages}
+Use finite codes for the data of a stage in Section~\ref{sec:assembly}.
+Include an index enumerating the open complement of its class $P$,
+indices for the computable grid boundaries and blocks, and a computable
+function $F$ with $F(k)\geq k$ a fresh level for each $k$. Include
+all guide indices and cutoffs, the separating length, and for each
+guide $i$ an index of a computable function $c_i$ with $c_i(m)>m$
+such that for every $X\in P$, writing $n=c_i(m)$,
+\[
+                       \pi_n(\Fol(X,p_i(X))(n))=X\up n .
+\]
+These witnesses exist by Proposition~\ref{prop:activate} and are
+preserved by restriction. Require each guide to be enabled throughout
+the class.
+
+Validity of a name is decidable by $\varnothing''$. First check
+totality of every proposed computable procedure, a $\Pi^0_2$ test.
+After this check the validity of the grid data and the supply of
+fresh levels are universal tests on finite computations. Say a finite
+history is \emph{live} if its cylinder meets $P$. Liveness is decidable
+by $\varnothing'$ by effective compactness. Legality, obedience,
+enabling, separation of the guides and the displayed coding identities
+are universal tests on live prefixes, taking prefixes long enough for
+the relevant tables. Room says that for each finite demand some one
+of its finitely many allowed terminal histories is live. These tests
+are universal with $\varnothing'$-decidable matrices and are therefore
+decidable by $\varnothing''$.
+
+\step{Witnesses for a transition}
+Given the incoming name at stage $j$, first require the new class to
+have marker $D(j)$ at the incoming fresh level $F(0)$. This is
+possible by Lemmas~\ref{lem:fresh} and~\ref{lem:obey}, after which
+we can use the tail beyond $F(0)$ for all the usual stage operations.
+Search for a valid next name, with class $P'$, and the following
+additional data and properties.
+\begin{enumerate}
+\item $P'\subseteq P$, the guide list extends the old one by at most
+one entry, and the separating length $\ell_j$ is at least $j$ and
+the incoming length. A specified guide agrees with $q_j$ on $P'$.
+The prescribed bit is present throughout $P'$.
+\item A specified $n_j\geq\max\{j,\ell_j\}$ makes the first $\ell_j$
+bits of every old guide available. Both conclusions of
+Lemma~\ref{lem:marker} hold on $P'$ at $n_j$ for the old list.
+\item For $\Phi_j$ give either a divergence input or an index of a
+computable stage bound as in Lemma~\ref{lem:bound}, valid on $P'$.
+\item For $q_j$ give either an index for a computable constant output
+or indices for $m,u$ witnessing \eqref{eq:resolve} on $P'$.
+\end{enumerate}
+All these requirements are decidable by $\varnothing''$ on the
+proposed data. For inclusion, no cylinder enumerated into the
+complement of $P$ may be live in $P'$. Violations of the marker
+requirements have finite witnesses. The bounds and the constant
+output are checked at each input on sufficiently long live histories,
+and divergence is checked at every finite stage. For
+\eqref{eq:resolve} use pairs of live histories of a length sufficient
+for both the specified level and the output use. As before, verify
+totality of the proposed programs first.
+
+A successful transition exists by the preceding construction with
+the extra bit written first. Choose the first successful code in a
+fixed effective ordering. Only the recorded properties of successive
+stages were used in Section~\ref{sec:assembly}, so any $A$ in the
+nested intersection has all the required properties.
+
+\step{Computing in both directions}
+From $D$ we can run the construction since $\varnothing''\T D$.
+The third item tells us whether $\Phi_j^A$ is total. Thus
+$A''\equiv_T\Tot^A\T D$, where $\Tot^A=\{j:\Phi_j^A\text{ is total}\}$.
+Here we use the usual $\Pi^0_2(A)$-completeness of totality. Explicitly,
+a halting computation in $A'$ has a finite transcript with witnesses
+to its positive oracle answers and universal checks relative to $A$
+for its negative answers. Its existence has the form
+$\exists u\,\forall v\,R^A(u,v)$ with $R^A$ decidable in $A$.
+The negation is totality of the program searching on input $u$ for
+a $v$ refuting $R^A(u,v)$.
+
+Conversely, $A\oplus\varnothing''$ reconstructs the stages from the
+fixed initial name. The incoming name specifies $F(0)$ before the
+choice of the next stage. Read $D(j)$ at that location in $A$, then
+perform the identical search for the next name. Induction yields
+\[
+                 D\T A\oplus\varnothing''\T A''\T D .
+\]
+This proves Theorem~\ref{thm:jump}.
+\end{proof}
+
+\section{The Lean formalization}\label{sec:lean}
+
+The accompanying project \code{Yates-formalization} formalizes
+Theorems~\ref{thm:main} and~\ref{thm:jump} in Lean~4 \cite{Lean}
+using mathlib \cite{mathlib}.%
+\ifx\YatesRepository\empty\else
+\ The source is available at \expandafter\url\expandafter{\YatesRepository}.%
+\fi
+\ The entry point for the main theorem is \code{Yates.lean} in the
+project's \code{Yates} directory. Within the namespace \code{Yates},
+\code{main} asserts the existence of an atom which is hyperimmune-free
+and has the cupping property. The declaration \code{yates} gives an
+atom with no strong minimal cover, and \code{negative\_answer} proves
+the negation of the universal assertion in Yates's question.
+
+\subsection*{The statement on sets}
+Mathlib defines Turing reducibility on partial numerical functions.
+The project takes the ordinary degrees to be the range of the degrees
+of total characteristic functions in this order. Every total
+numerical function has a degree in this range, by coding its graph
+as a set. The least degree is represented by the empty set, and
+pointwise pairing realizes the join.
+
+To check the interpretation directly, let $R(X,Y)$ denote mathlib's
+\code{TuringReducible} applied to the total functions
+$n\mapsto\code{Part.some}\,(\chi_X(n))$ and
+$n\mapsto\code{Part.some}\,(\chi_Y(n))$, with $\chi_X(n)=1$ for
+$n\in X$ and $0$ otherwise. With all quantifiers ranging over
+subsets of $\N$, the conclusion of \code{Yates.yates\_sets} is
+\[
+\begin{aligned}
+ \exists A\ \big[&\neg R(A,\varnothing)\\
+   &{}\land \forall X\,\big(R(X,A)\ \longrightarrow\
+                       R(X,\varnothing)\lor R(A,X)\big)\\
+   &{}\land \neg\exists B\,\big(R(A,B)\land\neg R(B,A)\\
+   &\hspace{63pt}{}\land
+       \forall X\,((R(X,B)\land\neg R(B,X))\longrightarrow R(X,A))\big)\big].
+\end{aligned}
+\]
+The separate file \code{Audit/Expected.lean} imports only
+\code{Mathlib.Computability.TuringDegree} and defines this proposition
+as \code{Audit.statement}. It also defines \code{Audit.stronger} for
+the result with jump control, expressing joins by their least-upper-bound
+property and the jump by the greatest degree of a domain of a partial
+function recursive in the oracle. This specification requires the
+greatest degree to be attained. The identification with the jump
+used in the construction is proved in \code{JumpSpecification.lean}.
+
+There is also a finite-oracle formulation in \code{YatesOracle.lean}.
+A computable procedure on an input and a finite oracle string returns
+zero to wait, or $k+1$ to report $k$. A reported answer must persist
+on every extension, and on true oracle prefixes the procedure must
+eventually report the correct answer at every input. The theorem
+\code{FiniteOracle.reads\_iff} proves equivalence with $R$ for all
+pairs of sets. The declaration \code{FiniteOracle.witnesses} gives
+the incomparable cupping witnesses in this formulation.
+
+\subsection*{Organization of the proof}
+The formal construction uses total numerical functions for assignments
+and paths, with a computable finite range at each coordinate. The
+structure \code{Target} in \code{Paths.lean} collects six assertions.
+The first three are legality, noncomputability, and the existence of
+truth tables for all total functions computable in the assignment.
+The remaining fields \code{handles}, \code{recover} and \code{exclude}
+are the common-path, recovery and exclusion requirements of
+Section~\ref{sec:intro}. The proofs of \code{Target.minimal} and
+\code{Target.cups} use this interface. The theorem \code{assembly}
+takes bounding and separation as hypotheses, and \code{exists\_target}
+discharges both of them.
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Section & Argument & Selected Lean modules\\
+\midrule
+\ref{sec:labels} & Incidence and common paths & \code{Sparse}, \code{Levels}, \code{Paths}\\
+\ref{sec:requests}--\ref{sec:blocks} & Requests and composition & \code{Pull}, \code{Cover}, \code{Guides}, \code{Blocks}\\
+\ref{sec:color} & Color decision and merging & \code{Color}\\
+\ref{sec:room} & Room and bounding & \code{Grid}, \code{Condition}, \code{Batch}, \code{Bound}\\
+\ref{sec:activate} & Disjoint trials and recovery & \code{Trials}, \code{Upgrade}, \code{Activate}\\
+\ref{sec:separate} & Equal-output pairs & \code{Site}, \code{Separate}\\
+\ref{sec:marker}--\ref{sec:assembly} & Markers and the final assignment & \code{Marker}, \code{Stages}, \code{Degrees}\\
+\ref{sec:further} & Branches and avoidance & \code{Avoidance}, \code{PathColor}, \code{ColorDensity}\\
+\ref{sec:further} & Names and jump control & \code{Frame}, \code{StepTests}, \code{Run}, \code{Further}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+In Lean a single set of endpoints represents the entire product of
+requests in \eqref{eq:product}. It is their union, since the cones at
+a fixed depth are disjoint. The two counts in Lemma~\ref{lem:trials}
+are \code{common\_norm} and \code{shared\_index} in \code{Trials.lean}.
+The four-color argument in Lemma~\ref{lem:stall} is \code{Site.Stall.inter}.
+Lemma~\ref{lem:fixed} is \code{Stage.fixed\_guide}.
+
+In the jump argument \code{StepData.selection} chooses a transition
+with its witnesses. The reductions are proved in
+\code{Construction.totality\_tr} and \code{Construction.read\_back}.
+Theorem~\ref{thm:jump} is \code{Yates.prescribed\_jump}. Its set
+version is \code{Yates.SetForm.extended\_sets}.
+
+\subsection*{Reproducing the checks}
+The project pins Lean~4.21.0 and mathlib revision
+\href{https://github.com/leanprover-community/mathlib4/tree/308445d7985027f538e281e18df29ca16ede2ba3}{\code{308445d79850}}.
+From the directory containing \code{lakefile.toml}, run
+\begin{quote}
+\small
+\begin{verbatim}
+lake exe cache get
+lake build
+lake env lean Check.lean
+lake env lean CheckFurther.lean
+lake env lean ReplayFurther.lean
+lake env lean -s 131072 --run FromEmpty.lean
+\end{verbatim}
+\end{quote}
+The distributed \code{Verification-log.txt} records a kernel replay
+of 2,545 declarations from 58 project modules including the supplement.
+The only axioms reported are \code{propext}, \code{Classical.choice}
+and \code{Quot.sound}. The last command starts with an empty kernel
+environment and rechecks the dependencies of the selected theorems
+through Lean and mathlib. It then checks the proof terms of
+\code{Yates.yates\_sets} and \code{Yates.SetForm.extended\_sets}
+against \code{Audit.statement} and \code{Audit.stronger},
+respectively. The scope of these checks is the formal statements and their
+proof terms.
+
+The SHA-256 digest of the single-file version \code{YatesFull.lean} is
+\begin{center}
+\small\ttfamily
+5ca4dce5de2df0fb1c856c4e440b3b4694134b5be2f0847e161cf94836e412e0
+\end{center}
+
+\begin{thebibliography}{99}
+\bibitem{CGM}
+M. Cai, N. Greenberg and M. McInerney,
+\doi{10.1017/fms.2016.3}{DNR and incomparable Turing degrees},
+Forum Math. Sigma \textbf{4} (2016), e7, 44 pp.
+
+\bibitem{Lean}
+L. de Moura and S. Ullrich,
+\doi{10.1007/978-3-030-79876-5_37}{The Lean 4 theorem prover and programming language},
+in \emph{Automated Deduction---CADE 28}, Lecture Notes in Computer
+Science \textbf{12699}, Springer, Cham, 2021, 625--635.
+
+\bibitem{KL}
+M. Kumabe and A. E. M. Lewis,
+\doi{10.1112/jlms/jdp049}{A fixed-point-free minimal degree},
+J. Lond. Math. Soc. (2) \textbf{80} (2009), 785--797.
+
+\bibitem{LewisHIF}
+A. E. M. Lewis,
+\doi{10.1112/blms/bdm083}{$\Pi^0_1$ classes, strong minimal covers and hyperimmune-free degrees},
+Bull. Lond. Math. Soc. \textbf{39} (2007), 892--910.
+
+\bibitem{LewisTree}
+A. E. M. Lewis,
+\doi{10.1090/S0002-9939-08-09345-3}{On a question of Slaman and Groszek},
+Proc. Amer. Math. Soc. \textbf{136} (2008), 3663--3668.
+
+\bibitem{LewisSurvey}
+A. E. M. Lewis,
+\doi{10.1017/CBO9780511605321.011}{Strong minimal covers and a question of Yates: The story so far},
+in \emph{Logic Colloquium 2006}, Lecture Notes in Logic \textbf{32},
+Cambridge University Press, Cambridge, 2009, 213--228.
+
+\bibitem{LP}
+A. E. M. Lewis-Pye,
+\doi{10.3233/COM-170068}{The search for natural definability in the Turing degrees},
+Computability \textbf{7} (2018), 189--235.
+
+\bibitem{mathlib}
+The mathlib Community,
+\doi{10.1145/3372885.3373824}{The Lean mathematical library},
+in \emph{Proceedings of the 9th ACM SIGPLAN International Conference
+on Certified Programs and Proofs}, ACM, New York, 2020, 367--381.
+
+\bibitem{Spector}
+C. Spector,
+\doi{10.2307/1969604}{On degrees of recursive unsolvability},
+Ann. of Math. (2) \textbf{64} (1956), 581--592.
+
+\bibitem{Yates}
+C. E. M. Yates,
+\doi{10.2307/2270517}{Initial segments of the degrees of unsolvability.
+Part II: Minimal degrees},
+J. Symbolic Logic \textbf{35} (1970), 243--266.
+\end{thebibliography}
+
+\section*{AI disclosure}
+The author used OpenAI's GPT-6.3 Astra in developing the mathematical
+proof, generating the Lean formalization, and drafting and revising
+the manuscript. The author takes responsibility for the paper.
+
+\end{document}
